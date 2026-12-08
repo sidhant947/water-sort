@@ -241,5 +241,15 @@
   "localeEn": "ENGLISH",
   "localeDe": "DEUTSCH",
   "followTwitter": "FOLGE MIR AUF TWITTER",
-  "followMastodon": "FOLGE MIR AUF MASTODON"
+  "followMastodon": "FOLGE MIR AUF MASTODON",
+  "themeChristmas": "WEIHNACHTEN",
+  "holidayModeTitle": "FEIERTAGSMODUS",
+  "holidayModeDesc": "Festliche Winterhintergründe, Schneefall und Feiertagseffekte.",
+  "holidayGreeting": "FROHE FEIERTAGE",
+  "holidayBackgroundsTitle": "FEIERTAGSSZENEN",
+  "holidayDialogTitle": "FROHE FEIERTAGE!",
+  "holidayDialogMessage": "Ich wünsche dir eine schöne Weihnachtszeit! Probiere unser neues festliches Feiertagsthema mit Winterszenen und Schneefall aus.",
+  "holidayDialogTryBtn": "FEIERTAGSMODUS TESTEN",
+  "holidayDialogLaterBtn": "VIELLEICHT SPÄTER",
+  "homeGiftMe": "GESCHENK"
 }

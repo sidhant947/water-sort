@@ -1,4 +1,7 @@
-import 'package:flutter/material.dart';
+import 'dart:io';
+import 'dart:math';
+
+import 'package:material_ui/material_ui.dart';
 
 enum ThemePack {
   midnight,
@@ -18,6 +21,7 @@ enum ThemePack {
   monochrome,
   aquamarine,
   solar,
+  christmas,
 }
 
 class AppColors {
@@ -51,6 +55,7 @@ class AppColors {
       case ThemePack.monochrome: return const Color(0xFFE0E0E0);
       case ThemePack.aquamarine: return const Color(0xFF7FFFD4);
       case ThemePack.solar: return const Color(0xFFFFCC00);
+      case ThemePack.christmas: return const Color(0xFFFFD166);
     }
   }
 
@@ -76,6 +81,7 @@ class AppColors {
       case ThemePack.monochrome: return const Color(0xFF1A1A1A);
       case ThemePack.aquamarine: return const Color(0xFF081C15);
       case ThemePack.solar: return const Color(0xFF200F00);
+      case ThemePack.christmas: return const Color(0xFF0B101B);
     }
   }
 
@@ -175,5 +181,37 @@ class AppColors {
     final index = _waterColors.indexWhere((c) => (c.toARGB32() & 0xFFFFFF) == hex);
     return getIconForSlot(index);
   }
+}
+
+const List<String> holidayBackgroundAssets = [
+  'asset:assets/images/1.webp',
+  'asset:assets/images/2.webp',
+  'asset:assets/images/3.webp',
+  'asset:assets/images/4.webp',
+];
+
+bool isHolidaySeason([DateTime? now]) {
+  final d = now ?? DateTime.now();
+  return (d.month == 12 && d.day >= 1) || (d.month == 1 && d.day <= 5);
+}
+
+final String sessionHolidayAsset =
+    holidayBackgroundAssets[Random().nextInt(holidayBackgroundAssets.length)];
+
+String? effectiveBackgroundPath(
+  String? customPath,
+  bool isHolidayMode,
+) {
+  if (customPath != null && customPath.isNotEmpty) return customPath;
+  return isHolidayMode ? sessionHolidayAsset : null;
+}
+
+ImageProvider? resolveBackgroundImage(String? path) {
+  if (path == null || path.isEmpty) return null;
+  if (path.startsWith('asset:')) {
+    return AssetImage(path.substring(6));
+  }
+  final file = File(path);
+  return file.existsSync() ? FileImage(file) : null;
 }
 

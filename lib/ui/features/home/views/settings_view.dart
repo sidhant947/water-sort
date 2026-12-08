@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -295,21 +295,6 @@ class SettingsView extends ConsumerWidget {
               child: ListView(
                 padding: const EdgeInsets.symmetric(horizontal: 18),
                 children: [
-                  const SizedBox(height: 6),
-                  _buildSocialButton(
-                    icon: Icons.alternate_email_rounded,
-                    iconColor: const Color(0xFF38BDF8),
-                    text: l10n.followTwitter,
-                    url: 'https://x.com/vgbhuop',
-                  ),
-                  const SizedBox(height: 8),
-                  _buildSocialButton(
-                    icon: Icons.tag_rounded,
-                    iconColor: const Color(0xFF818CF8),
-                    text: l10n.followMastodon,
-                    url: 'https://mastodon.social/@sidhant947',
-                  ),
-                  const SizedBox(height: 8),
                   _buildSectionHeader(
                     icon: Icons.sports_esports_rounded,
                     title: l10n.sectionGameplayRules,
@@ -403,6 +388,17 @@ class SettingsView extends ConsumerWidget {
                         onTap: () => ref
                             .read(homeViewModelProvider.notifier)
                             .toggleInstantPouring(),
+                      ),
+                      _buildDivider(),
+                      _buildSettingRow(
+                        icon: Icons.ac_unit_rounded,
+                        iconColor: const Color(0xFFFFD166),
+                        title: l10n.holidayModeTitle,
+                        description: l10n.holidayModeDesc,
+                        value: state.isHolidayModeEnabled,
+                        onTap: () => ref
+                            .read(homeViewModelProvider.notifier)
+                            .toggleHolidayMode(),
                       ),
                     ],
                   ),
@@ -526,6 +522,13 @@ class SettingsView extends ConsumerWidget {
                         ),
                       ),
                     ],
+                  ),
+                  const SizedBox(height: 12),
+                  _buildSocialButton(
+                    icon: Icons.tag_rounded,
+                    iconColor: const Color(0xFF818CF8),
+                    text: l10n.followMastodon,
+                    url: 'https://mastodon.social/@sidhant947',
                   ),
                   const SizedBox(height: 24),
                 ],

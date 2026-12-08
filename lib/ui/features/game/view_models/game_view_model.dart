@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -48,6 +48,7 @@ class GameViewModelState {
     this.hintFromIndex,
     this.hintToIndex,
     this.customBackgroundImagePath,
+    this.isHolidayModeEnabled = false,
     this.isSolving = false,
   });
 
@@ -79,6 +80,7 @@ class GameViewModelState {
   final int? hintFromIndex;
   final int? hintToIndex;
   final String? customBackgroundImagePath;
+  final bool isHolidayModeEnabled;
   final bool isSolving;
 
   bool get canUndo => moveHistory.isNotEmpty && !isComplete && !isTimeOut && pouringFromIndex == null;
@@ -113,6 +115,7 @@ class GameViewModelState {
     int? Function()? hintFromIndex,
     int? Function()? hintToIndex,
     String? Function()? customBackgroundImagePath,
+    bool? isHolidayModeEnabled,
     bool? isSolving,
   }) {
     return GameViewModelState(
@@ -151,6 +154,7 @@ class GameViewModelState {
       customBackgroundImagePath: customBackgroundImagePath != null
           ? customBackgroundImagePath()
           : this.customBackgroundImagePath,
+      isHolidayModeEnabled: isHolidayModeEnabled ?? this.isHolidayModeEnabled,
       isSolving: isSolving ?? this.isSolving,
     );
   }
@@ -251,6 +255,7 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
         final isSoundEffects = _progressRepository.isSoundEffectsEnabled();
         final tubeSize = _progressRepository.getTubeSize();
         final customBgPath = _progressRepository.getCustomBackgroundImagePath();
+        final isHolidayMode = _progressRepository.isHolidayModeEnabled();
 
         state = GameViewModelState(
           level: level,
@@ -265,6 +270,7 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
           isSoundEffectsEnabled: isSoundEffects,
           tubeSize: tubeSize,
           customBackgroundImagePath: customBgPath,
+          isHolidayModeEnabled: isHolidayMode,
         );
 
         if (savedMap['timeLeft'] != null) {
@@ -283,6 +289,7 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
       final isSoundEffects = _progressRepository.isSoundEffectsEnabled();
       final tubeSize = _progressRepository.getTubeSize();
       final customBgPath = _progressRepository.getCustomBackgroundImagePath();
+      final isHolidayMode = _progressRepository.isHolidayModeEnabled();
       debugPrint('LOAD LEVEL: isSuperHard = $isSuperHard');
       state = GameViewModelState(
         level: level,
@@ -295,6 +302,7 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
         isSoundEffectsEnabled: isSoundEffects,
         tubeSize: tubeSize,
         customBackgroundImagePath: customBgPath,
+        isHolidayModeEnabled: isHolidayMode,
       );
 
       _progressRepository.clearActiveLevelState();
@@ -324,6 +332,7 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
     final isSoundEffects = _progressRepository.isSoundEffectsEnabled();
     final tubeSize = _progressRepository.getTubeSize();
     final customBgPath = _progressRepository.getCustomBackgroundImagePath();
+    final isHolidayMode = _progressRepository.isHolidayModeEnabled();
     state = GameViewModelState(
       isLoading: true,
       isRandomMode: true,
@@ -340,6 +349,7 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
       isSoundEffectsEnabled: isSoundEffects,
       tubeSize: tubeSize,
       customBackgroundImagePath: customBgPath,
+      isHolidayModeEnabled: isHolidayMode,
     );
 
     try {
@@ -399,6 +409,7 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
           isSoundEffectsEnabled: isSoundEffects,
           tubeSize: tubeSize,
           customBackgroundImagePath: customBgPath,
+          isHolidayModeEnabled: isHolidayMode,
         );
 
         if (savedMap['timeLeft'] != null) {

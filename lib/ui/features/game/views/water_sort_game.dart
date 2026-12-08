@@ -1,10 +1,10 @@
-import 'dart:io';
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 import 'package:flame/components.dart';
 import 'package:flame/game.dart';
 import 'package:flame/events.dart';
 import 'package:flame_audio/flame_audio.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:watersort/domain/models/tube.dart';
 import 'package:watersort/ui/features/game/view_models/game_view_model.dart';
 import 'package:watersort/ui/core/theme/app_colors.dart';
@@ -19,6 +19,31 @@ class WaterSortGame extends FlameGame with TapCallbacks, ScaleCallbacks {
   GameViewModelState _state;
   final Function(int) onTubeTap;
   final VoidCallback onPourComplete;
+
+  static final Path _unitStarPath = _buildUnitStarPath();
+  static final Paint _ripplePaint = Paint()..style = PaintingStyle.stroke;
+  static final Paint _rippleGlowPaint = Paint()
+    ..style = PaintingStyle.stroke
+    ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6.0);
+  static final Paint _particlePaint = Paint()..style = PaintingStyle.fill;
+
+  static Path _buildUnitStarPath() {
+    final path = Path();
+    const double rOuter = 1.0;
+    const double rInner = 0.4;
+    for (int step = 0; step < 5; step++) {
+      final double outerAngle = -math.pi / 2 + step * (math.pi * 2 / 5);
+      final double innerAngle = -math.pi / 2 + (step + 0.5) * (math.pi * 2 / 5);
+      if (step == 0) {
+        path.moveTo(math.cos(outerAngle) * rOuter, math.sin(outerAngle) * rOuter);
+      } else {
+        path.lineTo(math.cos(outerAngle) * rOuter, math.sin(outerAngle) * rOuter);
+      }
+      path.lineTo(math.cos(innerAngle) * rInner, math.sin(innerAngle) * rInner);
+    }
+    path.close();
+    return path;
+  }
 
   double _zoom = 1.0;
   final Vector2 _pan = Vector2.zero();
@@ -144,6 +169,13 @@ class WaterSortGame extends FlameGame with TapCallbacks, ScaleCallbacks {
     }
   }
 
+  static const List<Color> _holidayBurstColors = [
+    Color(0xFFFFD166),
+    Color(0xFFE53935),
+    Color(0xFF43A047),
+    Color(0xFFFFFFFF),
+  ];
+
   void _spawnVictoryBurst(TubeComponent tubeComp, Color color) {
     final random = math.Random();
     final center = tubeComp.position + tubeComp.size / 2;
@@ -152,12 +184,15 @@ class WaterSortGame extends FlameGame with TapCallbacks, ScaleCallbacks {
       final double speed = 80.0 + random.nextDouble() * 220.0;
       final double angle = -math.pi / 2 + (random.nextDouble() - 0.5) * math.pi * 1.5;
       final double maxLife = 0.6 + random.nextDouble() * 0.6;
+      final particleColor = _state.isHolidayModeEnabled && i.isEven
+          ? _holidayBurstColors[i % _holidayBurstColors.length]
+          : color;
 
       _particles.add(
         GameParticle(
           position: center.clone(),
           velocity: Vector2(math.cos(angle) * speed, math.sin(angle) * speed),
-          color: color,
+          color: particleColor,
           size: 4.0 + random.nextDouble() * 4.0,
           life: 0.0,
           maxLife: maxLife,
@@ -187,8 +222,8 @@ class WaterSortGame extends FlameGame with TapCallbacks, ScaleCallbacks {
 
   @override
   Color backgroundColor() {
-    if (_state.customBackgroundImagePath != null &&
-        File(_state.customBackgroundImagePath!).existsSync()) {
+    if (_state.isHolidayModeEnabled ||
+        resolveBackgroundImage(_state.customBackgroundImagePath) != null) {
       return Colors.transparent;
     }
     return AppColors.bg;
@@ -501,18 +536,15 @@ class WaterSortGame extends FlameGame with TapCallbacks, ScaleCallbacks {
       final double progress = (r.life / r.maxLife).clamp(0.0, 1.0);
       final double opacity = 1.0 - progress;
 
-      final paint = Paint()
+      _ripplePaint
         ..color = r.color.withValues(alpha: opacity * 0.4)
-        ..style = PaintingStyle.stroke
         ..strokeWidth = 2.4 - (1.2 * progress);
-      canvas.drawCircle(Offset(r.position.x, r.position.y), r.radius, paint);
+      canvas.drawCircle(Offset(r.position.x, r.position.y), r.radius, _ripplePaint);
 
-      final glowPaint = Paint()
+      _rippleGlowPaint
         ..color = r.color.withValues(alpha: opacity * 0.2)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = r.radius * 0.15
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6.0);
-      canvas.drawCircle(Offset(r.position.x, r.position.y), r.radius, glowPaint);
+        ..strokeWidth = r.radius * 0.15;
+      canvas.drawCircle(Offset(r.position.x, r.position.y), r.radius, _rippleGlowPaint);
     }
 
     for (final p in _particles) {
@@ -523,28 +555,16 @@ class WaterSortGame extends FlameGame with TapCallbacks, ScaleCallbacks {
       canvas.translate(p.position.x, p.position.y);
       canvas.rotate(p.angle);
 
-      final paint = Paint()
-        ..color = p.color.withValues(alpha: opacity)
-        ..style = PaintingStyle.fill;
+      _particlePaint.color = p.color.withValues(alpha: opacity);
 
       if (p.isStar) {
-        final path = Path();
-        final double rOuter = p.size;
-        final double rInner = p.size * 0.4;
-        for (int step = 0; step < 5; step++) {
-          final double outerAngle = -math.pi / 2 + step * (math.pi * 2 / 5);
-          final double innerAngle = -math.pi / 2 + (step + 0.5) * (math.pi * 2 / 5);
-          if (step == 0) {
-            path.moveTo(math.cos(outerAngle) * rOuter, math.sin(outerAngle) * rOuter);
-          } else {
-            path.lineTo(math.cos(outerAngle) * rOuter, math.sin(outerAngle) * rOuter);
-          }
-          path.lineTo(math.cos(innerAngle) * rInner, math.sin(innerAngle) * rInner);
-        }
-        path.close();
-        canvas.drawPath(path, paint);
+        canvas.scale(p.size);
+        canvas.drawPath(_unitStarPath, _particlePaint);
       } else {
-        canvas.drawRect(Rect.fromCenter(center: Offset.zero, width: p.size * 1.5, height: p.size * 0.6), paint);
+        canvas.drawRect(
+          Rect.fromCenter(center: Offset.zero, width: p.size * 1.5, height: p.size * 0.6),
+          _particlePaint,
+        );
       }
 
       canvas.restore();
@@ -582,6 +602,28 @@ class TubeComponent extends PositionComponent {
   bool _wasSelected = false;
   double sloshDisplacement = 0.0;
   double sloshVelocity = 0.0;
+  ui.Picture? _frostPicture;
+  double _frostW = 0.0;
+  double _frostH = 0.0;
+
+  static final Paint _tubeBgPaint = Paint()
+    ..color = const Color(0xFF16161C).withValues(alpha: 0.85)
+    ..style = PaintingStyle.fill;
+  static final Paint _borderPaint = Paint()..style = PaintingStyle.stroke;
+  static final Paint _glowPaint = Paint()
+    ..style = PaintingStyle.stroke
+    ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5.0);
+  static final Paint _rimPaint = Paint()
+    ..color = const Color(0xFF1F1F28)
+    ..style = PaintingStyle.fill;
+  static final Paint _rimBorderPaint = Paint()..style = PaintingStyle.stroke;
+
+  @override
+  void onRemove() {
+    _frostPicture?.dispose();
+    _frostPicture = null;
+    super.onRemove();
+  }
 
   @override
   void update(double dt) {
@@ -636,10 +678,6 @@ class TubeComponent extends PositionComponent {
     const double topRadius = 6.0;
     const double borderWidth = 1.8;
 
-    final paint = Paint()
-      ..color = const Color(0xFF16161C).withValues(alpha: 0.85)
-      ..style = PaintingStyle.fill;
-
     final RRect outerRRect = RRect.fromRectAndCorners(
       Rect.fromLTWH(0, 0, size.x, size.y),
       bottomLeft: Radius.circular(bottomRadius),
@@ -647,7 +685,7 @@ class TubeComponent extends PositionComponent {
       topLeft: const Radius.circular(topRadius),
       topRight: const Radius.circular(topRadius),
     );
-    canvas.drawRRect(outerRRect, paint);
+    canvas.drawRRect(outerRRect, _tubeBgPaint);
 
     canvas.save();
     canvas.clipRRect(RRect.fromRectAndCorners(
@@ -670,9 +708,8 @@ class TubeComponent extends PositionComponent {
     canvas.restore();
 
     final glowBorderWidth = isSelected || isHintSource || isHintTarget ? 2.8 : borderWidth;
-    Paint borderPaint;
     if (isSelected) {
-      borderPaint = Paint()
+      _borderPaint
         ..color = isInstantPouringEnabled
             ? const Color(0xFF00FFCC)
             : Color.fromARGB(
@@ -681,60 +718,49 @@ class TubeComponent extends PositionComponent {
                 255,
                 (200 + 55 * math.sin(time * 5.0)).round(),
               )
-        ..style = PaintingStyle.stroke
         ..strokeWidth = glowBorderWidth;
     } else if (isHintSource) {
-      borderPaint = Paint()
+      _borderPaint
         ..color = const Color(0xFFFFB300)
-        ..style = PaintingStyle.stroke
         ..strokeWidth = glowBorderWidth;
     } else if (isHintTarget) {
-      borderPaint = Paint()
+      _borderPaint
         ..color = const Color(0xFF4CAF50)
-        ..style = PaintingStyle.stroke
         ..strokeWidth = glowBorderWidth;
     } else {
-      borderPaint = Paint()
+      _borderPaint
         ..color = const Color(0xFF2E2E38)
-        ..style = PaintingStyle.stroke
         ..strokeWidth = glowBorderWidth;
     }
 
     if (isSelected) {
-      final glowPaint = Paint()
+      _glowPaint
         ..color = const Color(0xFF00FFCC).withValues(
             alpha: isInstantPouringEnabled
                 ? 0.35
                 : 0.35 + 0.15 * math.sin(time * 5.0))
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = glowBorderWidth + 4.0
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5.0);
-      canvas.drawRRect(outerRRect, glowPaint);
+        ..strokeWidth = glowBorderWidth + 4.0;
+      canvas.drawRRect(outerRRect, _glowPaint);
     } else if (isHintSource || isHintTarget) {
       final hintColor = isHintSource ? const Color(0xFFFFB300) : const Color(0xFF4CAF50);
-      final glowPaint = Paint()
+      _glowPaint
         ..color = hintColor.withValues(
             alpha: 0.35 + 0.15 * math.sin(time * 5.0))
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = glowBorderWidth + 4.0
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5.0);
-      canvas.drawRRect(outerRRect, glowPaint);
+        ..strokeWidth = glowBorderWidth + 4.0;
+      canvas.drawRRect(outerRRect, _glowPaint);
     }
 
-    canvas.drawRRect(outerRRect, borderPaint);
+    canvas.drawRRect(outerRRect, _borderPaint);
 
-    final rimPaint = Paint()
-      ..color = const Color(0xFF1F1F28)
-      ..style = PaintingStyle.fill;
     canvas.drawRRect(
       RRect.fromRectAndRadius(
         Rect.fromLTRB(-2, -2.5, size.x + 2, 2.5),
         const Radius.circular(2.5),
       ),
-      rimPaint,
+      _rimPaint,
     );
 
-    final rimBorderPaint = Paint()
+    final rimBorderPaint = _rimBorderPaint
       ..color = isSelected
           ? const Color(0xFF00FFCC)
           : isHintSource
@@ -742,7 +768,6 @@ class TubeComponent extends PositionComponent {
               : isHintTarget
                   ? const Color(0xFF4CAF50)
                   : const Color(0xFF383845)
-      ..style = PaintingStyle.stroke
       ..strokeWidth = isSelected || isHintSource || isHintTarget ? 1.5 : 1.0;
     canvas.drawRRect(
       RRect.fromRectAndRadius(
@@ -1007,7 +1032,20 @@ class TubeComponent extends PositionComponent {
     canvas.drawRect(Rect.fromLTWH(size.x - 5.5, 4, 2.5, size.y - 8), sheenPaint2);
   }
 
-  void _renderIceFrostOverlay(Canvas canvas) {
+  void _renderIceFrostOverlay(Canvas outerCanvas) {
+    if (_frostPicture == null || _frostW != size.x || _frostH != size.y) {
+      _frostPicture?.dispose();
+      final recorder = ui.PictureRecorder();
+      final canvas = Canvas(recorder);
+      _paintIceFrostOverlay(canvas);
+      _frostPicture = recorder.endRecording();
+      _frostW = size.x;
+      _frostH = size.y;
+    }
+    outerCanvas.drawPicture(_frostPicture!);
+  }
+
+  void _paintIceFrostOverlay(Canvas canvas) {
     // 1. Frosted ice glass depth gradient & specular sheen
     final glassIcePaint = Paint()
       ..shader = LinearGradient(

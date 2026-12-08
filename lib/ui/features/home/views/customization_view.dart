@@ -1,7 +1,6 @@
 import 'dart:convert';
-import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
@@ -49,6 +48,8 @@ class CustomizationView extends ConsumerWidget {
         return l10n.themeAquamarine;
       case ThemePack.solar:
         return l10n.themeSolar;
+      case ThemePack.christmas:
+        return l10n.themeChristmas;
     }
   }
 
@@ -137,6 +138,11 @@ class CustomizationView extends ConsumerWidget {
       name: 'SOLAR',
       bg: Color(0xFF200F00),
       accent: Color(0xFFFFCC00),
+    ),
+    ThemePack.christmas: _ThemeSpec(
+      name: 'CHRISTMAS',
+      bg: Color(0xFF0B101B),
+      accent: Color(0xFFFFD166),
     ),
   };
 
@@ -710,7 +716,8 @@ class CustomizationView extends ConsumerWidget {
     WidgetRef ref,
     String? customBgPath,
   ) {
-    final bool hasBg = customBgPath != null && File(customBgPath).existsSync();
+    final bgImage = resolveBackgroundImage(customBgPath);
+    final bool hasBg = bgImage != null;
     final l10n = AppLocalizations.of(context)!;
 
     return Padding(
@@ -767,6 +774,53 @@ class CustomizationView extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: 14),
+          Text(
+            l10n.holidayBackgroundsTitle,
+            style: TextStyle(
+              fontFamily: 'BebasNeue',
+              fontSize: 13,
+              color: AppColors.subtext,
+              letterSpacing: 0.8,
+            ),
+          ),
+          const SizedBox(height: 8),
+          SizedBox(
+            height: 76,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: holidayBackgroundAssets.length,
+              separatorBuilder: (_, __) => const SizedBox(width: 10),
+              itemBuilder: (context, index) {
+                final assetPath = holidayBackgroundAssets[index];
+                final isSelected = customBgPath == assetPath;
+                return GestureDetector(
+                  onTap: () {
+                    HapticFeedback.lightImpact();
+                    ref
+                        .read(homeViewModelProvider.notifier)
+                        .setPresetBackgroundImage(assetPath);
+                  },
+                  child: Container(
+                    width: 56,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(
+                        color: isSelected
+                            ? AppColors.accent
+                            : const Color(0xFF2C2C38),
+                        width: isSelected ? 2.0 : 1.0,
+                      ),
+                      image: DecorationImage(
+                        image: AssetImage(assetPath.substring(6)),
+                        fit: BoxFit.cover,
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+          const SizedBox(height: 12),
           if (hasBg) ...[
             Container(
               height: 100,
@@ -775,7 +829,7 @@ class CustomizationView extends ConsumerWidget {
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: const Color(0xFF2C2C38)),
                 image: DecorationImage(
-                  image: FileImage(File(customBgPath)),
+                  image: bgImage,
                   fit: BoxFit.cover,
                 ),
               ),

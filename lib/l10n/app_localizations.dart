@@ -1165,6 +1165,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'FOLLOW ME ON MASTODON'**
   String get followMastodon;
+
+  /// No description provided for @themeChristmas.
+  ///
+  /// In en, this message translates to:
+  /// **'CHRISTMAS'**
+  String get themeChristmas;
+
+  /// No description provided for @holidayModeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'HOLIDAY MODE'**
+  String get holidayModeTitle;
+
+  /// No description provided for @holidayModeDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Festive winter backgrounds, snowfall, and holiday effects.'**
+  String get holidayModeDesc;
+
+  /// No description provided for @holidayGreeting.
+  ///
+  /// In en, this message translates to:
+  /// **'HAPPY HOLIDAYS'**
+  String get holidayGreeting;
+
+  /// No description provided for @holidayBackgroundsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'HOLIDAY SCENES'**
+  String get holidayBackgroundsTitle;
+
+  /// No description provided for @holidayDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'HAPPY HOLIDAYS!'**
+  String get holidayDialogTitle;
+
+  /// No description provided for @holidayDialogMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Wishing you a joyful holiday season! Try out our new festive holiday theme with winter scenes and snowfall.'**
+  String get holidayDialogMessage;
+
+  /// No description provided for @holidayDialogTryBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'TRY HOLIDAY MODE'**
+  String get holidayDialogTryBtn;
+
+  /// No description provided for @holidayDialogLaterBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'MAYBE LATER'**
+  String get holidayDialogLaterBtn;
+
+  /// No description provided for @homeGiftMe.
+  ///
+  /// In en, this message translates to:
+  /// **'GIFT ME'**
+  String get homeGiftMe;
 }
 
 class _AppLocalizationsDelegate

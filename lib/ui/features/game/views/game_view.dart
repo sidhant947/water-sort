@@ -1,6 +1,5 @@
 import 'dart:async';
-import 'dart:io';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flame/game.dart';
 import 'package:flame_audio/flame_audio.dart';
@@ -8,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'package:watersort/l10n/app_localizations.dart';
 import 'package:watersort/ui/core/theme/app_colors.dart';
+import 'package:watersort/ui/core/widgets/snowfall_overlay.dart';
 import 'package:watersort/ui/core/widgets/tangible_button.dart';
 import 'package:watersort/ui/features/game/view_models/game_view_model.dart';
 import 'package:watersort/ui/providers.dart';
@@ -37,8 +37,6 @@ class GameView extends ConsumerStatefulWidget {
 
 class _GameViewState extends ConsumerState<GameView> {
   WaterSortGame? _game;
-  Timer? _hudSwitchTimer;
-  bool _showTimerInHud = false;
   final GlobalKey<TooltipState> _solvabilityTooltipKey = GlobalKey<TooltipState>();
   String? _solvabilityTooltipMessage;
 
@@ -59,19 +57,6 @@ class _GameViewState extends ConsumerState<GameView> {
         ref.read(gameViewModelProvider.notifier).loadLevel(widget.levelNumber);
       }
     });
-    _hudSwitchTimer = Timer.periodic(const Duration(seconds: 5), (timer) {
-      if (mounted) {
-        setState(() {
-          _showTimerInHud = !_showTimerInHud;
-        });
-      }
-    });
-  }
-
-  @override
-  void dispose() {
-    _hudSwitchTimer?.cancel();
-    super.dispose();
   }
 
   @override
@@ -79,24 +64,59 @@ class _GameViewState extends ConsumerState<GameView> {
     final l10n = AppLocalizations.of(context)!;
     _solvabilityTooltipMessage ??= l10n.levelSolvable;
 
-    final state = ref.watch(gameViewModelProvider);
-    if (state.level != null) {
-      if (_game == null) {
-        _game = WaterSortGame(
-          initialState: state,
-          onTubeTap: (index) {
-            ref.read(gameViewModelProvider.notifier).selectTube(index);
-          },
-          onPourComplete: () {
-            ref.read(gameViewModelProvider.notifier).completePendingPour();
-          },
-        );
-      } else {
-        _game!.updateState(state);
-      }
+    ref.watch(
+      gameViewModelProvider.select(
+        (s) => (
+          s.level,
+          s.isLoading,
+          s.error,
+          s.isComplete,
+          s.isTimeOut,
+          s.moveCount,
+          s.pouringFromIndex,
+          s.selectedTubeIndex,
+          s.isSolving,
+          s.isHintHelperEnabled,
+          s.isCheckButtonEnabled,
+          s.hintFromIndex,
+          s.hintToIndex,
+          s.customBackgroundImagePath,
+          s.isHolidayModeEnabled,
+          s.moveHistory.length,
+        ),
+      ),
+    );
+    final state = ref.read(gameViewModelProvider);
+    if (state.level != null && _game == null) {
+      _game = WaterSortGame(
+        initialState: state,
+        onTubeTap: (index) {
+          ref.read(gameViewModelProvider.notifier).selectTube(index);
+        },
+        onPourComplete: () {
+          ref.read(gameViewModelProvider.notifier).completePendingPour();
+        },
+      );
     }
 
     ref.listen<GameViewModelState>(gameViewModelProvider, (prev, next) {
+      if (_game != null &&
+          next.level != null &&
+          (!identical(prev?.level, next.level) ||
+              prev?.selectedTubeIndex != next.selectedTubeIndex ||
+              prev?.pouringFromIndex != next.pouringFromIndex ||
+              prev?.pouringToIndex != next.pouringToIndex ||
+              prev?.hintFromIndex != next.hintFromIndex ||
+              prev?.hintToIndex != next.hintToIndex ||
+              prev?.isComplete != next.isComplete ||
+              prev?.isBlurSolvedTubesEnabled != next.isBlurSolvedTubesEnabled ||
+              prev?.isInstantPouringEnabled != next.isInstantPouringEnabled ||
+              prev?.isSoundEffectsEnabled != next.isSoundEffectsEnabled ||
+              prev?.tubeSize != next.tubeSize ||
+              prev?.customBackgroundImagePath != next.customBackgroundImagePath ||
+              prev?.isHolidayModeEnabled != next.isHolidayModeEnabled)) {
+        _game!.updateState(next);
+      }
       if (next.isComplete && !(prev?.isComplete ?? false)) {
         if (!next.isInstantPouringEnabled) {
           Future.delayed(const Duration(milliseconds: 500), () {
@@ -119,16 +139,19 @@ class _GameViewState extends ConsumerState<GameView> {
       }
     });
 
-    final bool hasCustomBg = state.customBackgroundImagePath != null &&
-        File(state.customBackgroundImagePath!).existsSync();
+    final bgPath = effectiveBackgroundPath(
+      state.customBackgroundImagePath,
+      state.isHolidayModeEnabled,
+    );
+    final bgImage = resolveBackgroundImage(bgPath);
 
     return Scaffold(
       backgroundColor: AppColors.bg,
       body: Container(
-        decoration: hasCustomBg
+        decoration: bgImage != null
             ? BoxDecoration(
                 image: DecorationImage(
-                  image: FileImage(File(state.customBackgroundImagePath!)),
+                  image: bgImage,
                   fit: BoxFit.cover,
                   colorFilter: ColorFilter.mode(
                     Colors.black.withValues(alpha: 0.3),
@@ -137,9 +160,12 @@ class _GameViewState extends ConsumerState<GameView> {
                 ),
               )
             : null,
-        child: SafeArea(
-          child: Column(
-            children: [
+        child: Stack(
+          children: [
+            if (state.isHolidayModeEnabled) const SnowfallOverlay(),
+            SafeArea(
+              child: Column(
+                children: [
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               child: Container(
@@ -172,60 +198,7 @@ class _GameViewState extends ConsumerState<GameView> {
                     ),
                     Expanded(
                       child: Center(
-                        child: AnimatedSwitcher(
-                          duration: const Duration(milliseconds: 300),
-                          child: (state.timeLeft != null && (state.isRandomMode || _showTimerInHud))
-                              ? Row(
-                                  key: const ValueKey('timer'),
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Container(
-                                      padding: const EdgeInsets.all(4),
-                                      decoration: BoxDecoration(
-                                        color: (state.timeLeft! <= 15
-                                                ? Colors.redAccent
-                                                : AppColors.accent)
-                                            .withValues(alpha: 0.1),
-                                        shape: BoxShape.circle,
-                                      ),
-                                      child: Icon(
-                                        Icons.timer_rounded,
-                                        size: 14,
-                                        color: state.timeLeft! <= 15
-                                            ? Colors.redAccent
-                                            : AppColors.accent,
-                                      ),
-                                    ),
-                                    const SizedBox(width: 6),
-                                    Text(
-                                      _formatTime(state.timeLeft!),
-                                      style: TextStyle(
-                                        fontFamily: 'BebasNeue',
-                                        fontSize: 15,
-                                        fontWeight: FontWeight.w900,
-                                        color: state.timeLeft! <= 15
-                                            ? Colors.redAccent
-                                            : AppColors.headingWhite,
-                                      ),
-                                    ),
-                                  ],
-                                )
-                              : Text(
-                                  key: const ValueKey('level'),
-                                  state.isRandomMode ? l10n.random : l10n.levelTitle(widget.levelNumber),
-                                  style: TextStyle(
-                                    fontFamily: 'BebasNeue',
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w900,
-                                    color: !state.isRandomMode && widget.levelNumber % 10 == 0
-                                        ? Colors.redAccent
-                                        : !state.isRandomMode && widget.levelNumber % 5 == 0
-                                        ? Colors.amber
-                                        : AppColors.headingWhite,
-                                    letterSpacing: 0.8,
-                                  ),
-                                ),
-                        ),
+                        child: _HudTimerPill(levelNumber: widget.levelNumber),
                       ),
                     ),
                     GestureDetector(
@@ -274,6 +247,8 @@ class _GameViewState extends ConsumerState<GameView> {
             _buildBottomBar(state),
             ],
           ),
+        ),
+          ],
         ),
       ),
     );
@@ -508,7 +483,9 @@ class _GameViewState extends ConsumerState<GameView> {
     final level = state.level;
     if (level == null) return const SizedBox.shrink();
 
-    return _game != null ? GameWidget(game: _game!) : const SizedBox.shrink();
+    return _game != null
+        ? RepaintBoundary(child: GameWidget(game: _game!))
+        : const SizedBox.shrink();
   }
 
   void _showCompleteDialog() {
@@ -641,12 +618,6 @@ class _GameViewState extends ConsumerState<GameView> {
         ),
       ),
     );
-  }
-
-  String _formatTime(int totalSeconds) {
-    final minutes = totalSeconds ~/ 60;
-    final seconds = totalSeconds % 60;
-    return '$minutes:${seconds.toString().padLeft(2, '0')}';
   }
 
   void _showTimeOutDialog() {
@@ -821,6 +792,101 @@ class _GameViewState extends ConsumerState<GameView> {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _HudTimerPill extends ConsumerStatefulWidget {
+  const _HudTimerPill({required this.levelNumber});
+
+  final int levelNumber;
+
+  @override
+  ConsumerState<_HudTimerPill> createState() => _HudTimerPillState();
+}
+
+class _HudTimerPillState extends ConsumerState<_HudTimerPill> {
+  Timer? _hudSwitchTimer;
+  bool _showTimerInHud = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _hudSwitchTimer = Timer.periodic(const Duration(seconds: 5), (_) {
+      if (mounted) {
+        setState(() {
+          _showTimerInHud = !_showTimerInHud;
+        });
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _hudSwitchTimer?.cancel();
+    super.dispose();
+  }
+
+  String _formatTime(int totalSeconds) {
+    final minutes = totalSeconds ~/ 60;
+    final seconds = totalSeconds % 60;
+    return '$minutes:${seconds.toString().padLeft(2, '0')}';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final (timeLeft, isRandomMode) = ref.watch(
+      gameViewModelProvider.select((s) => (s.timeLeft, s.isRandomMode)),
+    );
+
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 300),
+      child: (timeLeft != null && (isRandomMode || _showTimerInHud))
+          ? Row(
+              key: const ValueKey('timer'),
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    color: (timeLeft <= 15 ? Colors.redAccent : AppColors.accent)
+                        .withValues(alpha: 0.1),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    Icons.timer_rounded,
+                    size: 14,
+                    color: timeLeft <= 15 ? Colors.redAccent : AppColors.accent,
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  _formatTime(timeLeft),
+                  style: TextStyle(
+                    fontFamily: 'BebasNeue',
+                    fontSize: 15,
+                    fontWeight: FontWeight.w900,
+                    color: timeLeft <= 15 ? Colors.redAccent : AppColors.headingWhite,
+                  ),
+                ),
+              ],
+            )
+          : Text(
+              key: const ValueKey('level'),
+              isRandomMode ? l10n.random : l10n.levelTitle(widget.levelNumber),
+              style: TextStyle(
+                fontFamily: 'BebasNeue',
+                fontSize: 16,
+                fontWeight: FontWeight.w900,
+                color: !isRandomMode && widget.levelNumber % 10 == 0
+                    ? Colors.redAccent
+                    : !isRandomMode && widget.levelNumber % 5 == 0
+                        ? Colors.amber
+                        : AppColors.headingWhite,
+                letterSpacing: 0.8,
+              ),
+            ),
     );
   }
 }

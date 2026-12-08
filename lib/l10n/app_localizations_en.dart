@@ -582,4 +582,36 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get followMastodon => 'FOLLOW ME ON MASTODON';
+
+  @override
+  String get themeChristmas => 'CHRISTMAS';
+
+  @override
+  String get holidayModeTitle => 'HOLIDAY MODE';
+
+  @override
+  String get holidayModeDesc =>
+      'Festive winter backgrounds, snowfall, and holiday effects.';
+
+  @override
+  String get holidayGreeting => 'HAPPY HOLIDAYS';
+
+  @override
+  String get holidayBackgroundsTitle => 'HOLIDAY SCENES';
+
+  @override
+  String get holidayDialogTitle => 'HAPPY HOLIDAYS!';
+
+  @override
+  String get holidayDialogMessage =>
+      'Wishing you a joyful holiday season! Try out our new festive holiday theme with winter scenes and snowfall.';
+
+  @override
+  String get holidayDialogTryBtn => 'TRY HOLIDAY MODE';
+
+  @override
+  String get holidayDialogLaterBtn => 'MAYBE LATER';
+
+  @override
+  String get homeGiftMe => 'GIFT ME';
 }

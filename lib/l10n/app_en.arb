@@ -241,5 +241,15 @@
   "localeEn": "ENGLISH",
   "localeDe": "DEUTSCH",
   "followTwitter": "FOLLOW ME ON TWITTER",
-  "followMastodon": "FOLLOW ME ON MASTODON"
+  "followMastodon": "FOLLOW ME ON MASTODON",
+  "themeChristmas": "CHRISTMAS",
+  "holidayModeTitle": "HOLIDAY MODE",
+  "holidayModeDesc": "Festive winter backgrounds, snowfall, and holiday effects.",
+  "holidayGreeting": "HAPPY HOLIDAYS",
+  "holidayBackgroundsTitle": "HOLIDAY SCENES",
+  "holidayDialogTitle": "HAPPY HOLIDAYS!",
+  "holidayDialogMessage": "Wishing you a joyful holiday season! Try out our new festive holiday theme with winter scenes and snowfall.",
+  "holidayDialogTryBtn": "TRY HOLIDAY MODE",
+  "holidayDialogLaterBtn": "MAYBE LATER",
+  "homeGiftMe": "GIFT ME"
 }

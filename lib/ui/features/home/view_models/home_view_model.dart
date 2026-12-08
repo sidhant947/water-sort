@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -29,6 +29,8 @@ class HomeViewModelState {
     this.activeTheme = ThemePack.midnight,
     this.areThemesUnlocked = false,
     this.customBackgroundImagePath,
+    this.isHolidayModeEnabled = false,
+    this.shouldShowHolidayGreeting = false,
     this.customWaterColors = AppColors.defaultWaterColors,
     this.customWaterIconColors = const [],
     this.localeCode,
@@ -51,6 +53,8 @@ class HomeViewModelState {
   final ThemePack activeTheme;
   final bool areThemesUnlocked;
   final String? customBackgroundImagePath;
+  final bool isHolidayModeEnabled;
+  final bool shouldShowHolidayGreeting;
   final List<Color> customWaterColors;
   final List<Color> customWaterIconColors;
   final String? localeCode;
@@ -73,6 +77,8 @@ class HomeViewModelState {
     ThemePack? activeTheme,
     bool? areThemesUnlocked,
     String? Function()? customBackgroundImagePath,
+    bool? isHolidayModeEnabled,
+    bool? shouldShowHolidayGreeting,
     List<Color>? customWaterColors,
     List<Color>? customWaterIconColors,
     String? Function()? localeCode,
@@ -102,6 +108,9 @@ class HomeViewModelState {
       customBackgroundImagePath: customBackgroundImagePath != null
           ? customBackgroundImagePath()
           : this.customBackgroundImagePath,
+      isHolidayModeEnabled: isHolidayModeEnabled ?? this.isHolidayModeEnabled,
+      shouldShowHolidayGreeting:
+          shouldShowHolidayGreeting ?? this.shouldShowHolidayGreeting,
       customWaterColors: customWaterColors ?? this.customWaterColors,
       customWaterIconColors:
           customWaterIconColors ?? this.customWaterIconColors,
@@ -152,6 +161,11 @@ class HomeViewModel extends StateNotifier<HomeViewModelState> {
       final themeName = _progressRepository.getThemePack();
       final areThemesUnlocked = _progressRepository.areThemesUnlocked();
       final customBgPath = _progressRepository.getCustomBackgroundImagePath();
+      final isHolidayMode = _progressRepository.isHolidayModeEnabled();
+      final shouldShowGreeting =
+          isHolidaySeason() &&
+          !isHolidayMode &&
+          !_progressRepository.hasShownHolidayGreeting();
       final localeCode = _progressRepository.getLocale();
       final theme = ThemePack.values.firstWhere(
         (t) => t.name == themeName,
@@ -179,6 +193,8 @@ class HomeViewModel extends StateNotifier<HomeViewModelState> {
         activeTheme: theme,
         areThemesUnlocked: areThemesUnlocked,
         customBackgroundImagePath: () => customBgPath,
+        isHolidayModeEnabled: isHolidayMode,
+        shouldShowHolidayGreeting: shouldShowGreeting,
         customWaterColors: waterColors,
         customWaterIconColors: waterIconColors,
         localeCode: () => localeCode,
@@ -189,33 +205,47 @@ class HomeViewModel extends StateNotifier<HomeViewModelState> {
     }
   }
 
+  Future<void> _deleteOldCustomBgIfLocal(String? path) async {
+    if (path != null && !path.startsWith('asset:')) {
+      try {
+        final oldFile = File(path);
+        if (await oldFile.exists()) {
+          await oldFile.delete();
+        }
+      } catch (_) {}
+    }
+  }
+
   Future<void> setCustomBackgroundImage(String sourcePath) async {
     final appDir = await getApplicationDocumentsDirectory();
     final fileName = 'custom_bg_${DateTime.now().millisecondsSinceEpoch}.png';
     final savedFile = await File(sourcePath).copy('${appDir.path}/$fileName');
-    if (state.customBackgroundImagePath != null) {
-      try {
-        final oldFile = File(state.customBackgroundImagePath!);
-        if (await oldFile.exists()) {
-          await oldFile.delete();
-        }
-      } catch (_) {}
-    }
+    await _deleteOldCustomBgIfLocal(state.customBackgroundImagePath);
     await _progressRepository.setCustomBackgroundImagePath(savedFile.path);
     state = state.copyWith(customBackgroundImagePath: () => savedFile.path);
   }
 
+  Future<void> setPresetBackgroundImage(String assetPath) async {
+    await _deleteOldCustomBgIfLocal(state.customBackgroundImagePath);
+    await _progressRepository.setCustomBackgroundImagePath(assetPath);
+    state = state.copyWith(customBackgroundImagePath: () => assetPath);
+  }
+
   Future<void> removeCustomBackgroundImage() async {
-    if (state.customBackgroundImagePath != null) {
-      try {
-        final oldFile = File(state.customBackgroundImagePath!);
-        if (await oldFile.exists()) {
-          await oldFile.delete();
-        }
-      } catch (_) {}
-    }
+    await _deleteOldCustomBgIfLocal(state.customBackgroundImagePath);
     await _progressRepository.setCustomBackgroundImagePath(null);
     state = state.copyWith(customBackgroundImagePath: () => null);
+  }
+
+  Future<void> toggleHolidayMode() async {
+    final newValue = !state.isHolidayModeEnabled;
+    await _progressRepository.setHolidayModeEnabled(newValue);
+    state = state.copyWith(isHolidayModeEnabled: newValue);
+  }
+
+  Future<void> markHolidayGreetingShown() async {
+    await _progressRepository.setHolidayGreetingShown();
+    state = state.copyWith(shouldShowHolidayGreeting: false);
   }
 
   Future<void> toggleTimer() async {

@@ -280,6 +280,24 @@ class HiveService {
     }
   }
 
+  bool isHolidayModeEnabled() {
+    final profileId = _getActiveProfileIdSync();
+    return _settingsBox.get('${profileId}_holiday_mode') == true;
+  }
+
+  Future<void> setHolidayModeEnabled(bool enabled) async {
+    final profileId = _getActiveProfileIdSync();
+    await _settingsBox.put('${profileId}_holiday_mode', enabled);
+  }
+
+  bool hasShownHolidayGreeting() {
+    return _settingsBox.get('holiday_greeting_shown_2026') == true;
+  }
+
+  Future<void> setHolidayGreetingShown() async {
+    await _settingsBox.put('holiday_greeting_shown_2026', true);
+  }
+
   List<int>? getCustomWaterColors() {
     final profileId = _getActiveProfileIdSync();
     final val = _settingsBox.get('${profileId}_custom_water_colors');

@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:watersort/domain/models/user_progress.dart';
 import 'package:watersort/domain/models/user_profile.dart';
 import 'package:watersort/ui/core/theme/app_colors.dart';
@@ -234,6 +234,22 @@ class ProgressRepository {
 
   Future<void> setCustomBackgroundImagePath(String? path) async {
     await _hiveService.setCustomBackgroundImagePath(path);
+  }
+
+  bool isHolidayModeEnabled() {
+    return _hiveService.isHolidayModeEnabled();
+  }
+
+  Future<void> setHolidayModeEnabled(bool enabled) async {
+    await _hiveService.setHolidayModeEnabled(enabled);
+  }
+
+  bool hasShownHolidayGreeting() {
+    return _hiveService.hasShownHolidayGreeting();
+  }
+
+  Future<void> setHolidayGreetingShown() async {
+    await _hiveService.setHolidayGreetingShown();
   }
 
   List<Color> getWaterColors() {

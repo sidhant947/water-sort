@@ -586,4 +586,36 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get followMastodon => 'FOLGE MIR AUF MASTODON';
+
+  @override
+  String get themeChristmas => 'WEIHNACHTEN';
+
+  @override
+  String get holidayModeTitle => 'FEIERTAGSMODUS';
+
+  @override
+  String get holidayModeDesc =>
+      'Festliche Winterhintergründe, Schneefall und Feiertagseffekte.';
+
+  @override
+  String get holidayGreeting => 'FROHE FEIERTAGE';
+
+  @override
+  String get holidayBackgroundsTitle => 'FEIERTAGSSZENEN';
+
+  @override
+  String get holidayDialogTitle => 'FROHE FEIERTAGE!';
+
+  @override
+  String get holidayDialogMessage =>
+      'Ich wünsche dir eine schöne Weihnachtszeit! Probiere unser neues festliches Feiertagsthema mit Winterszenen und Schneefall aus.';
+
+  @override
+  String get holidayDialogTryBtn => 'FEIERTAGSMODUS TESTEN';
+
+  @override
+  String get holidayDialogLaterBtn => 'VIELLEICHT SPÄTER';
+
+  @override
+  String get homeGiftMe => 'GESCHENK';
 }
