@@ -266,7 +266,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get backupImportFailed => 'Import des Backups fehlgeschlagen.';
 
   @override
-  String get resetProgressTitle => 'FORTSCHRITT ZURÜCKSETZEN?';
+  String get resetProgressTitle => 'Fortschritt zurücksetzen?';
 
   @override
   String get resetProgressDesc =>
@@ -285,35 +285,35 @@ class AppLocalizationsDe extends AppLocalizations {
   String get sectionGameplayRules => 'SPIELEINSTELLUNGEN';
 
   @override
-  String get settingTimerTitle => 'GAMEPLAY-TIMER';
+  String get settingTimerTitle => 'Gameplay-Timer';
 
   @override
   String get settingTimerDesc =>
       'Füge Levels einen Countdown-Timer für eine zusätzliche Herausforderung hinzu oder lasse ihn ausgeschaltet, um entspannt zu spielen.';
 
   @override
-  String get settingHintHelperTitle => 'HINWEIS-HELFER';
+  String get settingHintHelperTitle => 'Hinweis-Helfer';
 
   @override
   String get settingHintHelperDesc =>
       'Zeige während des Spiels eine Hinweis-Schaltfläche an, um den nächsten optimalen Zug hervorzuheben.';
 
   @override
-  String get settingCheckButtonTitle => 'PRÜFEN-SCHALTFLÄCHE';
+  String get settingCheckButtonTitle => 'Prüfen-Schaltfläche';
 
   @override
   String get settingCheckButtonDesc =>
       'Ersetze die Hinweis-Schaltfläche durch eine Prüfen-Schaltfläche, die per Tooltip anzeigt, ob das Level lösbar ist, ohne direkte Hinweise zu geben.';
 
   @override
-  String get settingSuperHardTitle => 'SUPER-SCHWERER SCHWIERIGKEITSGRAD';
+  String get settingSuperHardTitle => 'Super-schwerer Schwierigkeitsgrad';
 
   @override
   String get settingSuperHardDesc =>
       'Zeige nur die oberste Farbe an. Alle darunter verborgenen Flüssigkeitssegmente sind rein weiß.';
 
   @override
-  String get settingDecrementMovesTitle => 'ZÜGE BEI RÜCKGÄNGIG VERRINGERN';
+  String get settingDecrementMovesTitle => 'Züge bei Rückgängig verringern';
 
   @override
   String get settingDecrementMovesDesc =>
@@ -323,14 +323,14 @@ class AppLocalizationsDe extends AppLocalizations {
   String get sectionAudioAnimations => 'AUDIO & ANIMATIONEN';
 
   @override
-  String get settingSoundEffectsTitle => 'SOUNDEFFEKTE';
+  String get settingSoundEffectsTitle => 'Soundeffekte';
 
   @override
   String get settingSoundEffectsDesc =>
       'Geräusche beim Umfüllen von Flüssigkeiten, Töne beim Fertigstellen von Röhrchen und Siegesfanfaren.';
 
   @override
-  String get settingTurnOffAnimationsTitle => 'ANIMATIONEN AUSSCHALTEN';
+  String get settingTurnOffAnimationsTitle => 'Animationen ausschalten';
 
   @override
   String get settingTurnOffAnimationsDesc =>
@@ -340,13 +340,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get sectionBackupRestore => 'SICHERUNG & WIEDERHERSTELLUNG';
 
   @override
-  String get actionExportBackupTitle => 'BACKUP EXPORTIEREN';
+  String get actionExportBackupTitle => 'Backup exportieren';
 
   @override
   String get actionExportBackupDesc => 'Sichere deinen Fortschritt';
 
   @override
-  String get actionImportBackupTitle => 'BACKUP IMPORTIEREN';
+  String get actionImportBackupTitle => 'Backup importieren';
 
   @override
   String get actionImportBackupDesc => 'Stelle deinen Fortschritt wieder her';
@@ -355,21 +355,21 @@ class AppLocalizationsDe extends AppLocalizations {
   String get sectionSupportAbout => 'SUPPORT & INFO';
 
   @override
-  String get actionReportBugsTitle => 'FEHLER MELDEN / VORSCHLÄGE';
+  String get actionReportBugsTitle => 'Fehler melden / Vorschläge';
 
   @override
   String get actionReportBugsDesc =>
       'Öffne GitHub, um Fehlerberichte einzureichen oder neue Funktionen vorzuschlagen.';
 
   @override
-  String get actionBuyCoffeeTitle => 'GIB MIR EINEN KAFFEE AUS';
+  String get actionBuyCoffeeTitle => 'Gib mir einen Kaffee aus';
 
   @override
   String get actionBuyCoffeeDesc =>
       'Unterstütze die unabhängige Entwicklung und zukünftige Spiel-Updates.';
 
   @override
-  String get actionResetAllProgressTitle => 'GESAMTEN FORTSCHRITT ZURÜCKSETZEN';
+  String get actionResetAllProgressTitle => 'Gesamten Fortschritt zurücksetzen';
 
   @override
   String get actionResetAllProgressDesc =>
@@ -443,39 +443,39 @@ class AppLocalizationsDe extends AppLocalizations {
       'Flüssigkeitsfarben auf Standard zurückgesetzt.';
 
   @override
-  String get resetAllUpper => 'ALLES ZURÜCKSETZEN';
+  String get resetAllUpper => 'Alles zurücksetzen';
 
   @override
   String get visualsTitle => 'OPTIK';
 
   @override
-  String get frostSolvedTubesTitle => 'GELÖSTE RÖHRCHEN GEFRIEREN';
+  String get frostSolvedTubesTitle => 'Gelöste Röhrchen gefrieren';
 
   @override
   String get frostSolvedTubesDesc =>
       'Wende einen Mattglas-Effekt auf fertiggestellte Röhrchen an, um dich leicht auf die aktiven zu konzentrieren.';
 
   @override
-  String get tubeThicknessTitle => 'RÖHRCHEN-DICKE';
+  String get tubeThicknessTitle => 'Röhrchen-Dicke';
 
   @override
   String get tubeThicknessDesc =>
       'Wähle, wie breit oder dünn die Röhrchen auf dem Bildschirm erscheinen.';
 
   @override
-  String get tubeThicknessSlim => 'SCHMAL';
+  String get tubeThicknessSlim => 'Schmal';
 
   @override
-  String get tubeThicknessMedium => 'MITTEL';
+  String get tubeThicknessMedium => 'Mittel';
 
   @override
-  String get tubeThicknessWide => 'BREIT';
+  String get tubeThicknessWide => 'Breit';
 
   @override
-  String get tubeThicknessAdaptive => 'ANPASSEN';
+  String get tubeThicknessAdaptive => 'Anpassen';
 
   @override
-  String get customBackgroundTitle => 'BENUTZERDEFINIERTES HINTERGRUNDBILD';
+  String get customBackgroundTitle => 'Benutzerdefiniertes Hintergrundbild';
 
   @override
   String get customBackgroundDesc =>
@@ -486,10 +486,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Benutzerdefiniertes Hintergrundbild erfolgreich festgelegt.';
 
   @override
-  String get changeImage => 'BILD ÄNDERN';
+  String get changeImage => 'Bild ändern';
 
   @override
-  String get setBackgroundImage => 'HINTERGRUNDBILD FESTLEGEN';
+  String get setBackgroundImage => 'Hintergrundbild festlegen';
 
   @override
   String get customBackgroundRemovedSuccess =>
@@ -560,38 +560,38 @@ class AppLocalizationsDe extends AppLocalizations {
   String get sectionLanguage => 'SPRACHE';
 
   @override
-  String get settingLanguageTitle => 'SPRACHE';
+  String get settingLanguageTitle => 'Sprache';
 
   @override
   String get settingLanguageDesc =>
       'Wähle deine bevorzugte App-Sprache oder folge dem System.';
 
   @override
-  String get localeSystem => 'SYSTEM';
+  String get localeSystem => 'System';
 
   @override
   String get localeSystemDesc => 'Gerätesprache verwenden';
 
   @override
-  String get chooseLanguageTitle => 'SPRACHE WÄHLEN';
+  String get chooseLanguageTitle => 'Sprache wählen';
 
   @override
-  String get localeEn => 'ENGLISH';
+  String get localeEn => 'English';
 
   @override
-  String get localeDe => 'DEUTSCH';
+  String get localeDe => 'Deutsch';
 
   @override
   String get followTwitter => 'FOLGE MIR AUF TWITTER';
 
   @override
-  String get followMastodon => 'FOLGE MIR AUF MASTODON';
+  String get followMastodon => 'Folge mir auf Mastodon';
 
   @override
   String get themeChristmas => 'WEIHNACHTEN';
 
   @override
-  String get holidayModeTitle => 'FEIERTAGSMODUS';
+  String get holidayModeTitle => 'Feiertagsmodus';
 
   @override
   String get holidayModeDesc =>
@@ -601,7 +601,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get holidayGreeting => 'FROHE FEIERTAGE';
 
   @override
-  String get holidayBackgroundsTitle => 'FEIERTAGSSZENEN';
+  String get holidayBackgroundsTitle => 'Feiertagsszenen';
 
   @override
   String get holidayDialogTitle => 'FROHE FEIERTAGE!';

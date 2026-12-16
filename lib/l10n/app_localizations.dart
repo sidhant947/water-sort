@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_de.dart';
@@ -78,8 +78,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -87,9 +86,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -575,7 +572,7 @@ abstract class AppLocalizations {
   /// No description provided for @resetProgressTitle.
   ///
   /// In en, this message translates to:
-  /// **'RESET PROGRESS?'**
+  /// **'Reset Progress?'**
   String get resetProgressTitle;
 
   /// No description provided for @resetProgressDesc.
@@ -611,7 +608,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingTimerTitle.
   ///
   /// In en, this message translates to:
-  /// **'GAMEPLAY TIMER'**
+  /// **'Gameplay Timer'**
   String get settingTimerTitle;
 
   /// No description provided for @settingTimerDesc.
@@ -623,7 +620,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingHintHelperTitle.
   ///
   /// In en, this message translates to:
-  /// **'HINT HELPER'**
+  /// **'Hint Helper'**
   String get settingHintHelperTitle;
 
   /// No description provided for @settingHintHelperDesc.
@@ -635,7 +632,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingCheckButtonTitle.
   ///
   /// In en, this message translates to:
-  /// **'CHECK BUTTON'**
+  /// **'Check Button'**
   String get settingCheckButtonTitle;
 
   /// No description provided for @settingCheckButtonDesc.
@@ -647,7 +644,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingSuperHardTitle.
   ///
   /// In en, this message translates to:
-  /// **'SUPER HARD DIFFICULTY'**
+  /// **'Super Hard Difficulty'**
   String get settingSuperHardTitle;
 
   /// No description provided for @settingSuperHardDesc.
@@ -659,7 +656,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingDecrementMovesTitle.
   ///
   /// In en, this message translates to:
-  /// **'DECREMENT MOVES ON UNDO'**
+  /// **'Decrement Moves on Undo'**
   String get settingDecrementMovesTitle;
 
   /// No description provided for @settingDecrementMovesDesc.
@@ -677,7 +674,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingSoundEffectsTitle.
   ///
   /// In en, this message translates to:
-  /// **'SOUND EFFECTS'**
+  /// **'Sound Effects'**
   String get settingSoundEffectsTitle;
 
   /// No description provided for @settingSoundEffectsDesc.
@@ -689,7 +686,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingTurnOffAnimationsTitle.
   ///
   /// In en, this message translates to:
-  /// **'TURN OFF ANIMATIONS'**
+  /// **'Turn Off Animations'**
   String get settingTurnOffAnimationsTitle;
 
   /// No description provided for @settingTurnOffAnimationsDesc.
@@ -707,7 +704,7 @@ abstract class AppLocalizations {
   /// No description provided for @actionExportBackupTitle.
   ///
   /// In en, this message translates to:
-  /// **'EXPORT BACKUP'**
+  /// **'Export Backup'**
   String get actionExportBackupTitle;
 
   /// No description provided for @actionExportBackupDesc.
@@ -719,7 +716,7 @@ abstract class AppLocalizations {
   /// No description provided for @actionImportBackupTitle.
   ///
   /// In en, this message translates to:
-  /// **'IMPORT BACKUP'**
+  /// **'Import Backup'**
   String get actionImportBackupTitle;
 
   /// No description provided for @actionImportBackupDesc.
@@ -737,7 +734,7 @@ abstract class AppLocalizations {
   /// No description provided for @actionReportBugsTitle.
   ///
   /// In en, this message translates to:
-  /// **'REPORT BUGS / SUGGESTIONS'**
+  /// **'Report Bugs / Suggestions'**
   String get actionReportBugsTitle;
 
   /// No description provided for @actionReportBugsDesc.
@@ -749,7 +746,7 @@ abstract class AppLocalizations {
   /// No description provided for @actionBuyCoffeeTitle.
   ///
   /// In en, this message translates to:
-  /// **'BUY ME A COFFEE'**
+  /// **'Buy Me a Coffee'**
   String get actionBuyCoffeeTitle;
 
   /// No description provided for @actionBuyCoffeeDesc.
@@ -761,7 +758,7 @@ abstract class AppLocalizations {
   /// No description provided for @actionResetAllProgressTitle.
   ///
   /// In en, this message translates to:
-  /// **'RESET ALL PROGRESS'**
+  /// **'Reset All Progress'**
   String get actionResetAllProgressTitle;
 
   /// No description provided for @actionResetAllProgressDesc.
@@ -905,7 +902,7 @@ abstract class AppLocalizations {
   /// No description provided for @resetAllUpper.
   ///
   /// In en, this message translates to:
-  /// **'RESET ALL'**
+  /// **'Reset All'**
   String get resetAllUpper;
 
   /// No description provided for @visualsTitle.
@@ -917,7 +914,7 @@ abstract class AppLocalizations {
   /// No description provided for @frostSolvedTubesTitle.
   ///
   /// In en, this message translates to:
-  /// **'FROST SOLVED TUBES'**
+  /// **'Frost Solved Tubes'**
   String get frostSolvedTubesTitle;
 
   /// No description provided for @frostSolvedTubesDesc.
@@ -929,7 +926,7 @@ abstract class AppLocalizations {
   /// No description provided for @tubeThicknessTitle.
   ///
   /// In en, this message translates to:
-  /// **'TUBE THICKNESS'**
+  /// **'Tube Thickness'**
   String get tubeThicknessTitle;
 
   /// No description provided for @tubeThicknessDesc.
@@ -941,37 +938,37 @@ abstract class AppLocalizations {
   /// No description provided for @tubeThicknessSlim.
   ///
   /// In en, this message translates to:
-  /// **'SLIM'**
+  /// **'Slim'**
   String get tubeThicknessSlim;
 
   /// No description provided for @tubeThicknessMedium.
   ///
   /// In en, this message translates to:
-  /// **'MEDIUM'**
+  /// **'Medium'**
   String get tubeThicknessMedium;
 
   /// No description provided for @tubeThicknessWide.
   ///
   /// In en, this message translates to:
-  /// **'WIDE'**
+  /// **'Wide'**
   String get tubeThicknessWide;
 
   /// No description provided for @tubeThicknessAdaptive.
   ///
   /// In en, this message translates to:
-  /// **'ADAPTIVE'**
+  /// **'Adaptive'**
   String get tubeThicknessAdaptive;
 
   /// No description provided for @customBackgroundTitle.
   ///
   /// In en, this message translates to:
-  /// **'CUSTOM BACKGROUND IMAGE'**
+  /// **'Custom Background Image'**
   String get customBackgroundTitle;
 
   /// No description provided for @customBackgroundDesc.
   ///
   /// In en, this message translates to:
-  /// **'Set custom image from your deviice for gameplay background.'**
+  /// **'Set custom image from your device for gameplay background.'**
   String get customBackgroundDesc;
 
   /// No description provided for @customBackgroundSetSuccess.
@@ -983,13 +980,13 @@ abstract class AppLocalizations {
   /// No description provided for @changeImage.
   ///
   /// In en, this message translates to:
-  /// **'CHANGE IMAGE'**
+  /// **'Change Image'**
   String get changeImage;
 
   /// No description provided for @setBackgroundImage.
   ///
   /// In en, this message translates to:
-  /// **'SET BACKGROUND IMAGE'**
+  /// **'Set Background Image'**
   String get setBackgroundImage;
 
   /// No description provided for @customBackgroundRemovedSuccess.
@@ -1115,7 +1112,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingLanguageTitle.
   ///
   /// In en, this message translates to:
-  /// **'LANGUAGE'**
+  /// **'Language'**
   String get settingLanguageTitle;
 
   /// No description provided for @settingLanguageDesc.
@@ -1127,7 +1124,7 @@ abstract class AppLocalizations {
   /// No description provided for @localeSystem.
   ///
   /// In en, this message translates to:
-  /// **'SYSTEM'**
+  /// **'System'**
   String get localeSystem;
 
   /// No description provided for @localeSystemDesc.
@@ -1139,19 +1136,19 @@ abstract class AppLocalizations {
   /// No description provided for @chooseLanguageTitle.
   ///
   /// In en, this message translates to:
-  /// **'CHOOSE LANGUAGE'**
+  /// **'Choose Language'**
   String get chooseLanguageTitle;
 
   /// No description provided for @localeEn.
   ///
   /// In en, this message translates to:
-  /// **'ENGLISH'**
+  /// **'English'**
   String get localeEn;
 
   /// No description provided for @localeDe.
   ///
   /// In en, this message translates to:
-  /// **'DEUTSCH'**
+  /// **'Deutsch'**
   String get localeDe;
 
   /// No description provided for @followTwitter.
@@ -1163,7 +1160,7 @@ abstract class AppLocalizations {
   /// No description provided for @followMastodon.
   ///
   /// In en, this message translates to:
-  /// **'FOLLOW ME ON MASTODON'**
+  /// **'Follow Me on Mastodon'**
   String get followMastodon;
 
   /// No description provided for @themeChristmas.
@@ -1175,7 +1172,7 @@ abstract class AppLocalizations {
   /// No description provided for @holidayModeTitle.
   ///
   /// In en, this message translates to:
-  /// **'HOLIDAY MODE'**
+  /// **'Holiday Mode'**
   String get holidayModeTitle;
 
   /// No description provided for @holidayModeDesc.
@@ -1193,7 +1190,7 @@ abstract class AppLocalizations {
   /// No description provided for @holidayBackgroundsTitle.
   ///
   /// In en, this message translates to:
-  /// **'HOLIDAY SCENES'**
+  /// **'Holiday Scenes'**
   String get holidayBackgroundsTitle;
 
   /// No description provided for @holidayDialogTitle.

@@ -169,10 +169,6 @@ class _GameViewState extends ConsumerState<GameView> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 8,
-                ),
                 decoration: BoxDecoration(
                   color: const Color(0xFF1E1E24).withValues(alpha: 0.8),
                   borderRadius: BorderRadius.circular(24),
@@ -187,12 +183,21 @@ class _GameViewState extends ConsumerState<GameView> {
                     GestureDetector(
                       onTap: () => Navigator.pop(context),
                       behavior: HitTestBehavior.opaque,
-                      child: const Padding(
-                        padding: EdgeInsets.all(4.0),
-                        child: Icon(
-                          Icons.arrow_back_ios_new_rounded,
-                          size: 18,
-                          color: Colors.white,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(
+                          minWidth: kMinInteractiveDimension,
+                          minHeight: kMinInteractiveDimension,
+                        ),
+                        child: const Center(
+                          widthFactor: 1.0,
+                          child: Padding(
+                            padding: EdgeInsets.fromLTRB(18, 12, 14, 12),
+                            child: Icon(
+                              Icons.arrow_back_ios_new_rounded,
+                              size: 18,
+                              color: Colors.white,
+                            ),
+                          ),
                         ),
                       ),
                     ),
@@ -204,12 +209,21 @@ class _GameViewState extends ConsumerState<GameView> {
                     GestureDetector(
                       onTap: _showRestartConfirmationDialog,
                       behavior: HitTestBehavior.opaque,
-                      child: const Padding(
-                        padding: EdgeInsets.all(4.0),
-                        child: Icon(
-                          Icons.refresh_rounded,
-                          size: 20,
-                          color: Colors.white,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(
+                          minWidth: kMinInteractiveDimension,
+                          minHeight: kMinInteractiveDimension,
+                        ),
+                        child: const Center(
+                          widthFactor: 1.0,
+                          child: Padding(
+                            padding: EdgeInsets.fromLTRB(14, 12, 18, 12),
+                            child: Icon(
+                              Icons.refresh_rounded,
+                              size: 20,
+                              color: Colors.white,
+                            ),
+                          ),
                         ),
                       ),
                     ),
@@ -260,10 +274,6 @@ class _GameViewState extends ConsumerState<GameView> {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 10,
-        ),
         decoration: BoxDecoration(
           color: const Color(0xFF1E1E24).withValues(alpha: 0.8),
           borderRadius: BorderRadius.circular(24),
@@ -282,9 +292,16 @@ class _GameViewState extends ConsumerState<GameView> {
                         .undoMove()
                   : null,
               behavior: HitTestBehavior.opaque,
-              child: Padding(
-                padding: const EdgeInsets.all(4.0),
-                child: Row(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  minWidth: kMinInteractiveDimension,
+                  minHeight: kMinInteractiveDimension,
+                ),
+                child: Center(
+                  widthFactor: 1.0,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 14, 16, 14),
+                    child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(
@@ -311,30 +328,35 @@ class _GameViewState extends ConsumerState<GameView> {
                 ),
               ),
             ),
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  l10n.moves,
-                  style: TextStyle(
-                    fontFamily: 'BebasNeue',
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.subtext,
-                    letterSpacing: 0.8,
+          ),
+        ),
+            Padding(
+              padding: EdgeInsets.only(right: state.isHintHelperEnabled ? 0 : 20),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    l10n.moves,
+                    style: TextStyle(
+                      fontFamily: 'BebasNeue',
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.subtext,
+                      letterSpacing: 0.8,
+                    ),
                   ),
-                ),
-                const SizedBox(width: 6),
-                Text(
-                  '${state.moveCount}',
-                  style: TextStyle(
-                    fontFamily: 'BebasNeue',
-                    fontSize: 18,
-                    fontWeight: FontWeight.w900,
-                    color: AppColors.headingWhite,
+                  const SizedBox(width: 6),
+                  Text(
+                    '${state.moveCount}',
+                    style: TextStyle(
+                      fontFamily: 'BebasNeue',
+                      fontSize: 18,
+                      fontWeight: FontWeight.w900,
+                      color: AppColors.headingWhite,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
             if (state.isHintHelperEnabled)
               if (state.isCheckButtonEnabled)
@@ -380,9 +402,16 @@ class _GameViewState extends ConsumerState<GameView> {
                             });
                           },
                     behavior: HitTestBehavior.opaque,
-                    child: Padding(
-                      padding: const EdgeInsets.all(4.0),
-                      child: Row(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        minWidth: kMinInteractiveDimension,
+                        minHeight: kMinInteractiveDimension,
+                      ),
+                      child: Center(
+                        widthFactor: 1.0,
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 14, 20, 14),
+                          child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           if (state.isSolving)
@@ -415,7 +444,9 @@ class _GameViewState extends ConsumerState<GameView> {
                       ),
                     ),
                   ),
-                )
+                ),
+              ),
+            )
               else
                 GestureDetector(
                   onTap: state.isSolving
@@ -438,9 +469,16 @@ class _GameViewState extends ConsumerState<GameView> {
                           }
                         },
                   behavior: HitTestBehavior.opaque,
-                  child: Padding(
-                    padding: const EdgeInsets.all(4.0),
-                    child: Row(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      minWidth: kMinInteractiveDimension,
+                      minHeight: kMinInteractiveDimension,
+                    ),
+                    child: Center(
+                      widthFactor: 1.0,
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 14, 20, 14),
+                        child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         if (state.isSolving)
@@ -473,6 +511,8 @@ class _GameViewState extends ConsumerState<GameView> {
                     ),
                   ),
                 ),
+              ),
+            ),
           ],
         ),
       ),

@@ -27,7 +27,7 @@ enum ThemePack {
 class AppColors {
   AppColors._();
 
-  static ThemePack _activeTheme = ThemePack.midnight;
+  static ThemePack _activeTheme = ThemePack.neon;
 
   static ThemePack get activeTheme => _activeTheme;
 

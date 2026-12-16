@@ -150,304 +150,299 @@ class CustomizationView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(homeViewModelProvider);
     final activeSpec =
-        _themeSpecs[state.activeTheme] ?? _themeSpecs[ThemePack.midnight]!;
+        _themeSpecs[state.activeTheme] ?? _themeSpecs[ThemePack.neon]!;
     final l10n = AppLocalizations.of(context)!;
 
-    return Scaffold(
-      backgroundColor: AppColors.bg,
-      body: SafeArea(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: () {
-                      HapticFeedback.lightImpact();
-                      Navigator.pop(context);
-                    },
-                    child: Container(
-                      width: 42,
-                      height: 42,
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF1A1A22),
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(
-                          color: const Color(0xFF282834),
-                          width: 1.0,
+    return Theme(
+      data: Theme.of(context).copyWith(
+        textTheme: Theme.of(context).textTheme.apply(fontFamily: 'sans-serif'),
+      ),
+      child: Scaffold(
+        backgroundColor: AppColors.bg,
+        body: SafeArea(
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () {
+                        HapticFeedback.lightImpact();
+                        Navigator.pop(context);
+                      },
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(
+                          minWidth: kMinInteractiveDimension,
+                          minHeight: kMinInteractiveDimension,
                         ),
-                      ),
-                      child: const Icon(
-                        Icons.arrow_back_ios_new_rounded,
-                        size: 16,
-                        color: Colors.white,
+                        child: Center(
+                          child: Container(
+                            width: 40,
+                            height: 40,
+                            decoration: BoxDecoration(
+                              color: AppColors.darkSurface,
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: Colors.white.withValues(alpha: 0.06),
+                                width: 1.0,
+                              ),
+                            ),
+                            child: const Icon(
+                              Icons.arrow_back_ios_new_rounded,
+                              size: 16,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
                       ),
                     ),
-                  ),
-                  Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        l10n.customizationTitle,
-                        style: TextStyle(
-                          fontFamily: 'BebasNeue',
-                          fontSize: 26,
-                          fontWeight: FontWeight.w900,
-                          color: AppColors.headingWhite,
-                          letterSpacing: 1.2,
-                        ),
+                    Text(
+                      l10n.customizationTitle,
+                      style: TextStyle(
+                        fontFamily: 'BebasNeue',
+                        fontSize: 26,
+                        fontWeight: FontWeight.w900,
+                        color: AppColors.headingWhite,
+                        letterSpacing: 1.2,
                       ),
-                      Container(
-                        margin: const EdgeInsets.only(top: 2),
-                        width: 24,
-                        height: 2.5,
-                        decoration: BoxDecoration(
-                          color: AppColors.accent,
-                          borderRadius: BorderRadius.circular(2),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(width: 42),
-                ],
+                    ),
+                    const SizedBox(width: 48),
+                  ],
+                ),
               ),
-            ),
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.symmetric(horizontal: 18),
-                children: [
-                  _buildSectionHeader(
-                    icon: Icons.palette_rounded,
-                    title: l10n.themePalettesTitle,
-                    trailing: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: activeSpec.accent.withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(
-                          color: activeSpec.accent.withValues(alpha: 0.4),
-                          width: 1.0,
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
+                  children: [
+                    _buildSectionHeader(
+                      title: l10n.themePalettesTitle,
+                      trailing: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: activeSpec.accent.withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              width: 7,
+                              height: 7,
+                              decoration: BoxDecoration(
+                                color: activeSpec.accent,
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            Text(
+                              _themeName(context, state.activeTheme),
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                                color: activeSpec.accent,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                      child: Row(
+                    ),
+                    _buildCardGroup(
+                      children: [
+                        SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          physics: const BouncingScrollPhysics(),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 14,
+                          ),
+                          child: Row(
+                            children: ThemePack.values.map((theme) {
+                              final spec = _themeSpecs[theme]!;
+                              final isSelected = state.activeTheme == theme;
+
+                              return Padding(
+                                padding: const EdgeInsets.only(right: 10),
+                                child: GestureDetector(
+                                  onTap: () {
+                                    HapticFeedback.selectionClick();
+                                    ref
+                                        .read(homeViewModelProvider.notifier)
+                                        .setThemePack(theme);
+                                  },
+                                  child: AnimatedContainer(
+                                    duration: const Duration(milliseconds: 200),
+                                    width: 44,
+                                    height: 44,
+                                    decoration: BoxDecoration(
+                                      color: spec.bg,
+                                      shape: BoxShape.circle,
+                                      border: Border.all(
+                                        color: isSelected
+                                            ? spec.accent
+                                            : Colors.white.withValues(
+                                                alpha: 0.12,
+                                              ),
+                                        width: isSelected ? 2.5 : 1.0,
+                                      ),
+                                    ),
+                                    child: Center(
+                                      child: Container(
+                                        width: 18,
+                                        height: 18,
+                                        decoration: BoxDecoration(
+                                          color: spec.accent,
+                                          shape: BoxShape.circle,
+                                        ),
+                                        child: isSelected
+                                            ? Icon(
+                                                Icons.check_rounded,
+                                                size: 12,
+                                                color: spec.bg,
+                                              )
+                                            : null,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              );
+                            }).toList(),
+                          ),
+                        ),
+                      ],
+                    ),
+                    _buildSectionHeader(
+                      title: l10n.customizeLiquidColorsTitle,
+                      trailing: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Container(
-                            width: 8,
-                            height: 8,
-                            decoration: BoxDecoration(
-                              color: activeSpec.accent,
-                              shape: BoxShape.circle,
+                          GestureDetector(
+                            onTap: () {
+                              HapticFeedback.lightImpact();
+                              _showJsonThemeDialog(
+                                context,
+                                ref,
+                                state.customWaterColors,
+                              );
+                            },
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 5,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppColors.darkSurface,
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(
+                                  color: Colors.white.withValues(alpha: 0.08),
+                                  width: 1.0,
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.code_rounded,
+                                    size: 12,
+                                    color: AppColors.accent,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    l10n.jsonUpper,
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppColors.accent,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                           const SizedBox(width: 6),
-                          Text(
-                            _themeName(context, state.activeTheme),
-                            style: TextStyle(
-                              fontFamily: 'BebasNeue',
-                              fontSize: 13,
-                              color: activeSpec.accent,
-                              letterSpacing: 0.6,
+                          GestureDetector(
+                            onTap: () {
+                              HapticFeedback.lightImpact();
+                              ref
+                                  .read(homeViewModelProvider.notifier)
+                                  .resetWaterColors();
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(l10n.liquidColorsResetSuccess),
+                                  duration: const Duration(seconds: 2),
+                                ),
+                              );
+                            },
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 5,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppColors.darkSurface,
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(
+                                  color: Colors.white.withValues(alpha: 0.08),
+                                  width: 1.0,
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.refresh_rounded,
+                                    size: 12,
+                                    color: AppColors.subtext,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    l10n.resetAllUpper,
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppColors.subtext,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                         ],
                       ),
                     ),
-                  ),
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    physics: const BouncingScrollPhysics(),
-                    child: Row(
-                      children: ThemePack.values.map((theme) {
-                        final spec = _themeSpecs[theme]!;
-                        final isSelected = state.activeTheme == theme;
-
-                        return Padding(
-                          padding: const EdgeInsets.only(right: 12),
-                          child: GestureDetector(
-                            onTap: () {
-                              HapticFeedback.selectionClick();
-                              ref
-                                  .read(homeViewModelProvider.notifier)
-                                  .setThemePack(theme);
-                            },
-                            child: AnimatedContainer(
-                              duration: const Duration(milliseconds: 200),
-                              width: 48,
-                              height: 48,
-                              decoration: BoxDecoration(
-                                color: spec.bg,
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: isSelected
-                                      ? spec.accent
-                                      : const Color(0xFF383848),
-                                  width: isSelected ? 2.5 : 1.2,
-                                ),
-                              ),
-                              child: Center(
-                                child: Container(
-                                  width: 20,
-                                  height: 20,
-                                  decoration: BoxDecoration(
-                                    color: spec.accent,
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: isSelected
-                                      ? Icon(
-                                          Icons.check_rounded,
-                                          size: 14,
-                                          color: spec.bg,
-                                        )
-                                      : null,
-                                ),
-                              ),
-                            ),
-                          ),
-                        );
-                      }).toList(),
-                    ),
-                  ),
-                  _buildSectionHeader(
-                    icon: Icons.water_drop_rounded,
-                    title: l10n.customizeLiquidColorsTitle,
-                    trailing: Row(
-                      mainAxisSize: MainAxisSize.min,
+                    _buildLiquidColorsGrid(context, ref, state.customWaterColors),
+                    _buildSectionHeader(title: l10n.visualsTitle),
+                    _buildCardGroup(
                       children: [
-                        GestureDetector(
-                          onTap: () {
-                            HapticFeedback.lightImpact();
-                            _showJsonThemeDialog(
-                              context,
-                              ref,
-                              state.customWaterColors,
-                            );
-                          },
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFF1E1E28),
-                              borderRadius: BorderRadius.circular(20),
-                              border: Border.all(
-                                color: const Color(0xFF333342),
-                                width: 1.0,
-                              ),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  Icons.code_rounded,
-                                  size: 12,
-                                  color: AppColors.accent,
-                                ),
-                                const SizedBox(width: 4),
-                                Text(
-                                  l10n.jsonUpper,
-                                  style: TextStyle(
-                                    fontFamily: 'BebasNeue',
-                                    fontSize: 12,
-                                    color: AppColors.accent,
-                                    letterSpacing: 0.6,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
+                        _buildSettingRow(
+                          icon: Icons.blur_on_rounded,
+                          title: l10n.frostSolvedTubesTitle,
+                          description: l10n.frostSolvedTubesDesc,
+                          value: state.isBlurSolvedTubesEnabled,
+                          onTap: () => ref
+                              .read(homeViewModelProvider.notifier)
+                              .toggleBlurSolvedTubes(),
                         ),
-                        const SizedBox(width: 6),
-                        GestureDetector(
-                          onTap: () {
-                            HapticFeedback.lightImpact();
-                            ref
-                                .read(homeViewModelProvider.notifier)
-                                .resetWaterColors();
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(l10n.liquidColorsResetSuccess),
-                                duration: const Duration(seconds: 2),
-                              ),
-                            );
-                          },
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFF1E1E28),
-                              borderRadius: BorderRadius.circular(20),
-                              border: Border.all(
-                                color: const Color(0xFF333342),
-                                width: 1.0,
-                              ),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  Icons.refresh_rounded,
-                                  size: 12,
-                                  color: AppColors.subtext,
-                                ),
-                                const SizedBox(width: 4),
-                                Text(
-                                  l10n.resetAllUpper,
-                                  style: TextStyle(
-                                    fontFamily: 'BebasNeue',
-                                    fontSize: 12,
-                                    color: AppColors.subtext,
-                                    letterSpacing: 0.6,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
+                        _buildDivider(),
+                        _buildTubeSizeSelector(context, ref, state.tubeSize),
+                        _buildDivider(),
+                        _buildCustomBackgroundTile(
+                          context,
+                          ref,
+                          state.customBackgroundImagePath,
                         ),
                       ],
                     ),
-                  ),
-                  _buildLiquidColorsGrid(context, ref, state.customWaterColors),
-                  _buildSectionHeader(
-                    icon: Icons.auto_awesome_rounded,
-                    title: l10n.visualsTitle,
-                  ),
-                  _buildCardGroup(
-                    children: [
-                      _buildSettingRow(
-                        icon: Icons.blur_on_rounded,
-                        iconColor: const Color(0xFF2DD4BF),
-                        title: l10n.frostSolvedTubesTitle,
-                        description: l10n.frostSolvedTubesDesc,
-                        value: state.isBlurSolvedTubesEnabled,
-                        onTap: () => ref
-                            .read(homeViewModelProvider.notifier)
-                            .toggleBlurSolvedTubes(),
-                      ),
-                      _buildDivider(),
-                      _buildTubeSizeSelector(context, ref, state.tubeSize),
-                      _buildDivider(),
-                      _buildCustomBackgroundTile(
-                        context,
-                        ref,
-                        state.customBackgroundImagePath,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 24),
-                ],
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -467,27 +462,23 @@ class CustomizationView extends ConsumerWidget {
     ];
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
               Container(
-                width: 38,
-                height: 38,
+                width: 34,
+                height: 34,
                 decoration: BoxDecoration(
-                  color: AppColors.accent.withValues(alpha: 0.16),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: AppColors.accent.withValues(alpha: 0.35),
-                    width: 1.0,
-                  ),
+                  color: AppColors.accent.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(10),
                 ),
                 child: Icon(
                   Icons.view_column_rounded,
                   color: AppColors.accent,
-                  size: 20,
+                  size: 18,
                 ),
               ),
               const SizedBox(width: 14),
@@ -498,11 +489,9 @@ class CustomizationView extends ConsumerWidget {
                     Text(
                       l10n.tubeThicknessTitle,
                       style: TextStyle(
-                        fontFamily: 'BebasNeue',
-                        fontSize: 17,
-                        fontWeight: FontWeight.w900,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
                         color: AppColors.headingWhite,
-                        letterSpacing: 0.8,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -519,13 +508,13 @@ class CustomizationView extends ConsumerWidget {
               ),
             ],
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 12),
           Container(
             padding: const EdgeInsets.all(4),
             decoration: BoxDecoration(
-              color: const Color(0xFF121218),
+              color: Colors.black.withValues(alpha: 0.25),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFF242430)),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
             ),
             child: Row(
               children: options.map((opt) {
@@ -543,29 +532,27 @@ class CustomizationView extends ConsumerWidget {
                       padding: const EdgeInsets.symmetric(vertical: 8),
                       decoration: BoxDecoration(
                         color: isSelected
-                            ? AppColors.accent.withValues(alpha: 0.2)
+                            ? AppColors.accent.withValues(alpha: 0.18)
                             : Colors.transparent,
                         borderRadius: BorderRadius.circular(9),
                         border: Border.all(
                           color: isSelected
-                              ? AppColors.accent
+                              ? AppColors.accent.withValues(alpha: 0.5)
                               : Colors.transparent,
-                          width: 1.2,
+                          width: 1.0,
                         ),
                       ),
                       alignment: Alignment.center,
                       child: Text(
                         opt['label']!,
                         style: TextStyle(
-                          fontFamily: 'BebasNeue',
-                          fontSize: 13,
+                          fontSize: 12,
                           fontWeight: isSelected
-                              ? FontWeight.w900
+                              ? FontWeight.w600
                               : FontWeight.w500,
                           color: isSelected
                               ? AppColors.accent
                               : AppColors.subtext,
-                          letterSpacing: 0.8,
                         ),
                       ),
                     ),
@@ -580,26 +567,22 @@ class CustomizationView extends ConsumerWidget {
   }
 
   Widget _buildSectionHeader({
-    required IconData icon,
     required String title,
     Widget? trailing,
   }) {
     return Padding(
-      padding: const EdgeInsets.only(left: 4, right: 4, bottom: 10, top: 22),
+      padding: const EdgeInsets.fromLTRB(6, 20, 6, 8),
       child: Row(
         children: [
-          Icon(icon, size: 15, color: AppColors.accent),
-          const SizedBox(width: 8),
           Expanded(
             child: Text(
               title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontFamily: 'BebasNeue',
-                fontSize: 14,
+                fontSize: 11,
                 fontWeight: FontWeight.w700,
-                color: AppColors.subtext,
+                color: AppColors.subtext.withValues(alpha: 0.85),
                 letterSpacing: 1.2,
               ),
             ),
@@ -611,28 +594,45 @@ class CustomizationView extends ConsumerWidget {
   }
 
   Widget _buildCardGroup({required List<Widget> children}) {
-    return Column(mainAxisSize: MainAxisSize.min, children: children);
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.darkSurface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: Colors.white.withValues(alpha: 0.06),
+          width: 1.0,
+        ),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(15),
+        child: Material(
+          color: Colors.transparent,
+          child: Column(mainAxisSize: MainAxisSize.min, children: children),
+        ),
+      ),
+    );
   }
 
   Widget _buildDivider() {
-    return const Divider(
+    return Divider(
       height: 1,
       thickness: 1,
-      color: Color(0xFF1F1F27),
-      indent: 68,
+      color: Colors.white.withValues(alpha: 0.06),
+      indent: 64,
       endIndent: 16,
     );
   }
 
   Widget _buildSettingRow({
     required IconData icon,
-    required Color iconColor,
     required String title,
     required String description,
     required bool value,
     required VoidCallback onTap,
     bool isEnabled = true,
   }) {
+    final bool isActive = value && isEnabled;
+
     return InkWell(
       onTap: isEnabled
           ? () {
@@ -646,28 +646,22 @@ class CustomizationView extends ConsumerWidget {
         duration: const Duration(milliseconds: 200),
         opacity: isEnabled ? 1.0 : 0.38,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
           child: Row(
             children: [
               Container(
-                width: 38,
-                height: 38,
+                width: 34,
+                height: 34,
                 decoration: BoxDecoration(
-                  color: (value && isEnabled)
-                      ? iconColor.withValues(alpha: 0.16)
-                      : const Color(0xFF1F1F26),
-                  borderRadius: BorderRadius.circular(11),
-                  border: Border.all(
-                    color: (value && isEnabled)
-                        ? iconColor.withValues(alpha: 0.35)
-                        : const Color(0xFF2B2B36),
-                    width: 1.0,
-                  ),
+                  color: isActive
+                      ? AppColors.accent.withValues(alpha: 0.14)
+                      : Colors.white.withValues(alpha: 0.05),
+                  borderRadius: BorderRadius.circular(10),
                 ),
                 child: Icon(
                   icon,
-                  color: (value && isEnabled) ? iconColor : AppColors.subtext,
-                  size: 20,
+                  color: isActive ? AppColors.accent : AppColors.subtext,
+                  size: 18,
                 ),
               ),
               const SizedBox(width: 14),
@@ -678,13 +672,11 @@ class CustomizationView extends ConsumerWidget {
                     Text(
                       title,
                       style: TextStyle(
-                        fontFamily: 'BebasNeue',
-                        fontSize: 17,
-                        fontWeight: FontWeight.w900,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
                         color: isEnabled
                             ? AppColors.headingWhite
                             : AppColors.subtext,
-                        letterSpacing: 0.8,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -701,8 +693,13 @@ class CustomizationView extends ConsumerWidget {
               ),
               const SizedBox(width: 12),
               _PremiumSwitch(
-                value: value && isEnabled,
-                onTap: isEnabled ? onTap : () {},
+                value: isActive,
+                onTap: isEnabled
+                    ? () {
+                        HapticFeedback.selectionClick();
+                        onTap();
+                      }
+                    : () {},
               ),
             ],
           ),
@@ -721,27 +718,25 @@ class CustomizationView extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
               Container(
-                width: 38,
-                height: 38,
+                width: 34,
+                height: 34,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFEC4899).withValues(alpha: 0.16),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: const Color(0xFFEC4899).withValues(alpha: 0.35),
-                    width: 1.0,
-                  ),
+                  color: hasBg
+                      ? AppColors.accent.withValues(alpha: 0.14)
+                      : Colors.white.withValues(alpha: 0.05),
+                  borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.image_rounded,
-                  color: Color(0xFFEC4899),
-                  size: 20,
+                  color: hasBg ? AppColors.accent : AppColors.subtext,
+                  size: 18,
                 ),
               ),
               const SizedBox(width: 14),
@@ -752,11 +747,9 @@ class CustomizationView extends ConsumerWidget {
                     Text(
                       l10n.customBackgroundTitle,
                       style: TextStyle(
-                        fontFamily: 'BebasNeue',
-                        fontSize: 17,
-                        fontWeight: FontWeight.w900,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
                         color: AppColors.headingWhite,
-                        letterSpacing: 0.8,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -773,14 +766,13 @@ class CustomizationView extends ConsumerWidget {
               ),
             ],
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 12),
           Text(
             l10n.holidayBackgroundsTitle,
             style: TextStyle(
-              fontFamily: 'BebasNeue',
-              fontSize: 13,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
               color: AppColors.subtext,
-              letterSpacing: 0.8,
             ),
           ),
           const SizedBox(height: 8),
@@ -789,7 +781,7 @@ class CustomizationView extends ConsumerWidget {
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               itemCount: holidayBackgroundAssets.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 10),
+              separatorBuilder: (_, _) => const SizedBox(width: 10),
               itemBuilder: (context, index) {
                 final assetPath = holidayBackgroundAssets[index];
                 final isSelected = customBgPath == assetPath;
@@ -807,7 +799,7 @@ class CustomizationView extends ConsumerWidget {
                       border: Border.all(
                         color: isSelected
                             ? AppColors.accent
-                            : const Color(0xFF2C2C38),
+                            : Colors.white.withValues(alpha: 0.08),
                         width: isSelected ? 2.0 : 1.0,
                       ),
                       image: DecorationImage(
@@ -827,7 +819,9 @@ class CustomizationView extends ConsumerWidget {
               width: double.infinity,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFF2C2C38)),
+                border: Border.all(
+                  color: Colors.white.withValues(alpha: 0.08),
+                ),
                 image: DecorationImage(
                   image: bgImage,
                   fit: BoxFit.cover,
@@ -841,11 +835,13 @@ class CustomizationView extends ConsumerWidget {
               Expanded(
                 child: OutlinedButton.icon(
                   style: OutlinedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    padding: const EdgeInsets.symmetric(vertical: 11),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(10),
                     ),
-                    side: const BorderSide(color: Color(0xFF333342)),
+                    side: BorderSide(
+                      color: Colors.white.withValues(alpha: 0.1),
+                    ),
                   ),
                   onPressed: () async {
                     final picker = ImagePicker();
@@ -875,10 +871,9 @@ class CustomizationView extends ConsumerWidget {
                   label: Text(
                     hasBg ? l10n.changeImage : l10n.setBackgroundImage,
                     style: const TextStyle(
-                      fontFamily: 'BebasNeue',
-                      fontSize: 14,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
                       color: Colors.white,
-                      letterSpacing: 0.8,
                     ),
                   ),
                 ),
@@ -887,13 +882,9 @@ class CustomizationView extends ConsumerWidget {
                 const SizedBox(width: 10),
                 IconButton(
                   style: IconButton.styleFrom(
-                    backgroundColor: Colors.redAccent.withValues(alpha: 0.15),
+                    backgroundColor: Colors.redAccent.withValues(alpha: 0.12),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(10),
-                      side: const BorderSide(
-                        color: Colors.redAccent,
-                        width: 0.8,
-                      ),
                     ),
                   ),
                   onPressed: () async {
@@ -947,30 +938,26 @@ class CustomizationView extends ConsumerWidget {
           },
           child: Container(
             decoration: BoxDecoration(
-              color: const Color(0xFF16161C),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFF262632), width: 1.0),
+              color: AppColors.darkSurface,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: Colors.white.withValues(alpha: 0.06),
+                width: 1.0,
+              ),
             ),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Container(
-                  width: 32,
-                  height: 32,
+                  width: 30,
+                  height: 30,
                   decoration: BoxDecoration(
                     color: color,
                     shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(
-                        color: color.withValues(alpha: 0.35),
-                        blurRadius: 6,
-                        spreadRadius: 1,
-                      ),
-                    ],
                   ),
                   child: Icon(
                     AppColors.getIconForSlot(index),
-                    size: 16,
+                    size: 15,
                     color: iconColor,
                   ),
                 ),
@@ -982,7 +969,7 @@ class CustomizationView extends ConsumerWidget {
                     child: Text(
                       '#${(color.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0').toUpperCase()}',
                       style: TextStyle(
-                        fontSize: 11,
+                        fontSize: 10,
                         color: AppColors.subtext,
                         fontWeight: FontWeight.w600,
                       ),
@@ -1950,51 +1937,35 @@ class _PremiumSwitch extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 240),
+        duration: const Duration(milliseconds: 200),
         curve: Curves.easeInOut,
-        width: 48,
-        height: 26,
+        width: 44,
+        height: 24,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(15),
+          borderRadius: BorderRadius.circular(12),
           color: value
-              ? AppColors.accent.withValues(alpha: 0.18)
-              : const Color(0xFF1E1E24),
+              ? AppColors.accent.withValues(alpha: 0.2)
+              : Colors.white.withValues(alpha: 0.06),
           border: Border.all(
             color: value ? AppColors.accent : const Color(0xFF33333C),
             width: 1.5,
           ),
-          boxShadow: [
-            if (value)
-              BoxShadow(
-                color: AppColors.accent.withValues(alpha: 0.32),
-                blurRadius: 8,
-                spreadRadius: 0.8,
-              ),
-          ],
         ),
         child: Stack(
           children: [
             AnimatedAlign(
-              duration: const Duration(milliseconds: 240),
+              duration: const Duration(milliseconds: 200),
               curve: Curves.easeInOut,
               alignment: value ? Alignment.centerRight : Alignment.centerLeft,
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 3),
                 child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 240),
-                  width: 18,
-                  height: 18,
+                  duration: const Duration(milliseconds: 200),
+                  width: 16,
+                  height: 16,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: value ? AppColors.accent : const Color(0xFF888896),
-                    boxShadow: [
-                      if (value)
-                        BoxShadow(
-                          color: AppColors.accent.withValues(alpha: 0.5),
-                          blurRadius: 4,
-                          spreadRadius: 0.5,
-                        ),
-                    ],
                   ),
                 ),
               ),

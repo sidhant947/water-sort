@@ -104,7 +104,9 @@ class SettingsView extends ConsumerWidget {
     showDialog(
       context: context,
       barrierDismissible: true,
-      builder: (dialogContext) => Dialog(
+      builder: (dialogContext) => DefaultTextStyle.merge(
+        style: const TextStyle(fontFamily: 'sans-serif'),
+        child: Dialog(
         backgroundColor: const Color(0xFF181818),
         elevation: 0,
         shape: RoundedRectangleBorder(
@@ -137,11 +139,9 @@ class SettingsView extends ConsumerWidget {
               Text(
                 l10n.resetProgressTitle,
                 style: TextStyle(
-                  fontFamily: 'BebasNeue',
-                  fontSize: 24,
-                  fontWeight: FontWeight.w900,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
                   color: AppColors.headingWhite,
-                  letterSpacing: 1.0,
                 ),
               ),
               const SizedBox(height: 8),
@@ -168,12 +168,12 @@ class SettingsView extends ConsumerWidget {
                       ),
                       onPressed: () => Navigator.pop(dialogContext),
                       child: Text(
-                        l10n.cancelUpper,
+                        l10n.cancel,
                         style: TextStyle(
-                          fontFamily: 'BebasNeue',
-                          fontSize: 15,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
                           color: AppColors.subtext,
-                          letterSpacing: 0.8,
+                          letterSpacing: 0.4,
                         ),
                       ),
                     ),
@@ -207,10 +207,9 @@ class SettingsView extends ConsumerWidget {
                       child: Text(
                         l10n.resetUpper,
                         style: const TextStyle(
-                          fontFamily: 'BebasNeue',
-                          fontSize: 15,
-                          fontWeight: FontWeight.w900,
-                          letterSpacing: 0.8,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.4,
                         ),
                       ),
                     ),
@@ -221,6 +220,7 @@ class SettingsView extends ConsumerWidget {
           ),
         ),
       ),
+      ),
     );
   }
 
@@ -229,13 +229,17 @@ class SettingsView extends ConsumerWidget {
     final state = ref.watch(homeViewModelProvider);
     final l10n = AppLocalizations.of(context)!;
 
-    return Scaffold(
+    return Theme(
+      data: Theme.of(context).copyWith(
+        textTheme: Theme.of(context).textTheme.apply(fontFamily: 'sans-serif'),
+      ),
+      child: Scaffold(
       backgroundColor: AppColors.bg,
       body: SafeArea(
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -245,65 +249,55 @@ class SettingsView extends ConsumerWidget {
                       HapticFeedback.lightImpact();
                       Navigator.pop(context);
                     },
-                    child: Container(
-                      width: 42,
-                      height: 42,
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF1A1A22),
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(
-                          color: const Color(0xFF282834),
-                          width: 1.0,
-                        ),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        minWidth: kMinInteractiveDimension,
+                        minHeight: kMinInteractiveDimension,
                       ),
-                      child: const Icon(
-                        Icons.arrow_back_ios_new_rounded,
-                        size: 16,
-                        color: Colors.white,
+                      child: Center(
+                        child: Container(
+                          width: 40,
+                          height: 40,
+                          decoration: BoxDecoration(
+                            color: AppColors.darkSurface,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: Colors.white.withValues(alpha: 0.06),
+                              width: 1.0,
+                            ),
+                          ),
+                          child: const Icon(
+                            Icons.arrow_back_ios_new_rounded,
+                            size: 16,
+                            color: Colors.white,
+                          ),
+                        ),
                       ),
                     ),
                   ),
-                  Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        l10n.settingsTitle,
-                        style: TextStyle(
-                          fontFamily: 'BebasNeue',
-                          fontSize: 26,
-                          fontWeight: FontWeight.w900,
-                          color: AppColors.headingWhite,
-                          letterSpacing: 1.2,
-                        ),
-                      ),
-                      Container(
-                        margin: const EdgeInsets.only(top: 2),
-                        width: 24,
-                        height: 2.5,
-                        decoration: BoxDecoration(
-                          color: AppColors.accent,
-                          borderRadius: BorderRadius.circular(2),
-                        ),
-                      ),
-                    ],
+                  Text(
+                    l10n.settingsTitle,
+                    style: TextStyle(
+                      fontFamily: 'BebasNeue',
+                      fontSize: 26,
+                      fontWeight: FontWeight.w900,
+                      color: AppColors.headingWhite,
+                      letterSpacing: 1.2,
+                    ),
                   ),
-                  const SizedBox(width: 42),
+                  const SizedBox(width: 48),
                 ],
               ),
             ),
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.symmetric(horizontal: 18),
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
                 children: [
-                  _buildSectionHeader(
-                    icon: Icons.sports_esports_rounded,
-                    title: l10n.sectionGameplayRules,
-                  ),
+                  _buildSectionHeader(title: l10n.sectionGameplayRules),
                   _buildCardGroup(
                     children: [
                       _buildSettingRow(
                         icon: Icons.timer_rounded,
-                        iconColor: const Color(0xFF38BDF8),
                         title: l10n.settingTimerTitle,
                         description: l10n.settingTimerDesc,
                         value: state.isTimerEnabled,
@@ -314,7 +308,6 @@ class SettingsView extends ConsumerWidget {
                       _buildDivider(),
                       _buildSettingRow(
                         icon: Icons.lightbulb_rounded,
-                        iconColor: const Color(0xFFFFB300),
                         title: l10n.settingHintHelperTitle,
                         description: l10n.settingHintHelperDesc,
                         value: state.isHintHelperEnabled,
@@ -326,7 +319,6 @@ class SettingsView extends ConsumerWidget {
                         _buildDivider(),
                         _buildSettingRow(
                           icon: Icons.check_circle_outline_rounded,
-                          iconColor: const Color(0xFF10B981),
                           title: l10n.settingCheckButtonTitle,
                           description: l10n.settingCheckButtonDesc,
                           value: state.isCheckButtonEnabled,
@@ -338,7 +330,6 @@ class SettingsView extends ConsumerWidget {
                       _buildDivider(),
                       _buildSettingRow(
                         icon: Icons.visibility_off_rounded,
-                        iconColor: const Color(0xFFA855F7),
                         title: l10n.settingSuperHardTitle,
                         description: l10n.settingSuperHardDesc,
                         value: state.isSuperHardModeEnabled,
@@ -349,7 +340,6 @@ class SettingsView extends ConsumerWidget {
                       _buildDivider(),
                       _buildSettingRow(
                         icon: Icons.undo_rounded,
-                        iconColor: const Color(0xFFF43F5E),
                         title: l10n.settingDecrementMovesTitle,
                         description: l10n.settingDecrementMovesDesc,
                         value: state.isUndoDecrementsMovesEnabled,
@@ -359,17 +349,13 @@ class SettingsView extends ConsumerWidget {
                       ),
                     ],
                   ),
-                  _buildSectionHeader(
-                    icon: Icons.volume_up_rounded,
-                    title: l10n.sectionAudioAnimations,
-                  ),
+                  _buildSectionHeader(title: l10n.sectionAudioAnimations),
                   _buildCardGroup(
                     children: [
                       _buildSettingRow(
                         icon: state.isSoundEffectsEnabled
                             ? Icons.volume_up_rounded
                             : Icons.volume_off_rounded,
-                        iconColor: const Color(0xFF34D399),
                         title: l10n.settingSoundEffectsTitle,
                         description: l10n.settingSoundEffectsDesc,
                         value: state.isSoundEffectsEnabled,
@@ -381,7 +367,6 @@ class SettingsView extends ConsumerWidget {
                       _buildDivider(),
                       _buildSettingRow(
                         icon: Icons.motion_photos_off_rounded,
-                        iconColor: const Color(0xFFF87171),
                         title: l10n.settingTurnOffAnimationsTitle,
                         description: l10n.settingTurnOffAnimationsDesc,
                         value: state.isInstantPouringEnabled,
@@ -392,7 +377,6 @@ class SettingsView extends ConsumerWidget {
                       _buildDivider(),
                       _buildSettingRow(
                         icon: Icons.ac_unit_rounded,
-                        iconColor: const Color(0xFFFFD166),
                         title: l10n.holidayModeTitle,
                         description: l10n.holidayModeDesc,
                         value: state.isHolidayModeEnabled,
@@ -402,15 +386,11 @@ class SettingsView extends ConsumerWidget {
                       ),
                     ],
                   ),
-                  _buildSectionHeader(
-                    icon: Icons.language_rounded,
-                    title: l10n.sectionLanguage,
-                  ),
+                  _buildSectionHeader(title: l10n.sectionLanguage),
                   _buildCardGroup(
                     children: [
                       _buildActionRow(
                         icon: Icons.language_rounded,
-                        iconColor: const Color(0xFF38BDF8),
                         title: l10n.settingLanguageTitle,
                         description: _getLocaleDisplayName(
                           context,
@@ -423,12 +403,8 @@ class SettingsView extends ConsumerWidget {
                             vertical: 5,
                           ),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF191922),
+                            color: Colors.white.withValues(alpha: 0.05),
                             borderRadius: BorderRadius.circular(8),
-                            border: Border.all(
-                              color: const Color(0xFF2B2B38),
-                              width: 1.0,
-                            ),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
@@ -436,17 +412,16 @@ class SettingsView extends ConsumerWidget {
                               Text(
                                 _getLocaleBadge(context, state.localeCode),
                                 style: TextStyle(
-                                  fontFamily: 'BebasNeue',
-                                  fontSize: 13,
+                                  fontSize: 12,
                                   fontWeight: FontWeight.w700,
                                   color: AppColors.accent,
-                                  letterSpacing: 0.8,
+                                  letterSpacing: 0.5,
                                 ),
                               ),
                               const SizedBox(width: 4),
-                              const Icon(
+                              Icon(
                                 Icons.keyboard_arrow_down_rounded,
-                                color: Color(0xFF7E7E90),
+                                color: AppColors.subtext,
                                 size: 16,
                               ),
                             ],
@@ -455,181 +430,220 @@ class SettingsView extends ConsumerWidget {
                       ),
                     ],
                   ),
-                  _buildSectionHeader(
-                    icon: Icons.backup_rounded,
-                    title: l10n.sectionBackupRestore,
-                  ),
+                  _buildSectionHeader(title: l10n.sectionBackupRestore),
                   _buildCardGroup(
                     children: [
                       _buildActionRow(
                         icon: Icons.file_upload_rounded,
-                        iconColor: const Color(0xFF38BDF8),
                         title: l10n.actionExportBackupTitle,
                         description: l10n.actionExportBackupDesc,
                         onTap: () => _exportBackup(context, ref),
-                        trailing: const Icon(
-                          Icons.arrow_forward_ios_rounded,
-                          color: Color(0xFF7E7E90),
-                          size: 14,
-                        ),
                       ),
                       _buildDivider(),
                       _buildActionRow(
                         icon: Icons.file_download_rounded,
-                        iconColor: const Color(0xFF10B981),
                         title: l10n.actionImportBackupTitle,
                         description: l10n.actionImportBackupDesc,
                         onTap: () => _importBackup(context, ref),
-                        trailing: const Icon(
-                          Icons.arrow_forward_ios_rounded,
-                          color: Color(0xFF7E7E90),
-                          size: 14,
-                        ),
                       ),
                     ],
                   ),
-                  _buildSectionHeader(
-                    icon: Icons.help_outline_rounded,
-                    title: l10n.sectionSupportAbout,
-                  ),
+                  _buildSectionHeader(title: l10n.sectionSupportAbout),
                   _buildCardGroup(
                     children: [
                       _buildActionRow(
                         icon: Icons.bug_report_rounded,
-                        iconColor: const Color(0xFFEF4444),
                         title: l10n.actionReportBugsTitle,
                         description: l10n.actionReportBugsDesc,
                         onTap: () => _launchExternalUrl(
                           'https://github.com/sidhant947/water-sort',
                         ),
-                        trailing: const Icon(
+                        trailing: Icon(
                           Icons.open_in_new_rounded,
-                          color: Color(0xFF7E7E90),
+                          color: AppColors.subtext,
+                          size: 16,
+                        ),
+                      ),
+                      _buildDivider(),
+                      _buildActionRow(
+                        icon: Icons.tag_rounded,
+                        title: l10n.followMastodon,
+                        onTap: () {
+                          HapticFeedback.lightImpact();
+                          _launchExternalUrl(
+                            'https://mastodon.social/@sidhant947',
+                          );
+                        },
+                        trailing: Icon(
+                          Icons.open_in_new_rounded,
+                          color: AppColors.subtext,
                           size: 16,
                         ),
                       ),
                       _buildDivider(),
                       _buildActionRow(
                         icon: Icons.restart_alt_rounded,
-                        iconColor: Colors.redAccent,
                         title: l10n.actionResetAllProgressTitle,
                         description: l10n.actionResetAllProgressDesc,
+                        isDestructive: true,
                         onTap: () => _showResetConfirmationDialog(context, ref),
-                        trailing: const Icon(
-                          Icons.arrow_forward_ios_rounded,
-                          color: Color(0xFF7E7E90),
-                          size: 14,
-                        ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 12),
-                  _buildSocialButton(
-                    icon: Icons.tag_rounded,
-                    iconColor: const Color(0xFF818CF8),
-                    text: l10n.followMastodon,
-                    url: 'https://mastodon.social/@sidhant947',
-                  ),
-                  const SizedBox(height: 24),
                 ],
               ),
             ),
           ],
         ),
       ),
+      ),
     );
   }
 
-  Widget _buildSectionHeader({
-    required IconData icon,
-    required String title,
-    Widget? trailing,
-  }) {
+  Widget _buildSectionHeader({required String title}) {
     return Padding(
-      padding: const EdgeInsets.only(left: 4, right: 4, bottom: 10, top: 22),
-      child: Row(
-        children: [
-          Icon(icon, size: 15, color: AppColors.accent),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontFamily: 'BebasNeue',
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
-                color: AppColors.subtext,
-                letterSpacing: 1.2,
-              ),
-            ),
-          ),
-          if (trailing != null) ...[const SizedBox(width: 8), trailing],
-        ],
+      padding: const EdgeInsets.fromLTRB(6, 20, 6, 8),
+      child: Text(
+        title,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w700,
+          color: AppColors.subtext.withValues(alpha: 0.85),
+          letterSpacing: 1.2,
+        ),
       ),
     );
   }
 
   Widget _buildCardGroup({required List<Widget> children}) {
-    return Column(mainAxisSize: MainAxisSize.min, children: children);
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.darkSurface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: Colors.white.withValues(alpha: 0.06),
+          width: 1.0,
+        ),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(15),
+        child: Material(
+          color: Colors.transparent,
+          child: Column(mainAxisSize: MainAxisSize.min, children: children),
+        ),
+      ),
+    );
   }
 
   Widget _buildDivider() {
-    return const Divider(
+    return Divider(
       height: 1,
       thickness: 1,
-      color: Color(0xFF1F1F27),
-      indent: 68,
+      color: Colors.white.withValues(alpha: 0.06),
+      indent: 64,
       endIndent: 16,
     );
   }
 
   Widget _buildSettingRow({
     required IconData icon,
-    required Color iconColor,
     required String title,
     required String description,
     required bool value,
     required VoidCallback onTap,
     bool isEnabled = true,
   }) {
+    return _buildRow(
+      icon: icon,
+      title: title,
+      description: description,
+      isActive: value && isEnabled,
+      isEnabled: isEnabled,
+      onTap: () {
+        HapticFeedback.selectionClick();
+        onTap();
+      },
+      trailing: _PremiumSwitch(
+        value: value && isEnabled,
+        onTap: isEnabled
+            ? () {
+                HapticFeedback.selectionClick();
+                onTap();
+              }
+            : () {},
+      ),
+    );
+  }
+
+  Widget _buildActionRow({
+    required IconData icon,
+    required String title,
+    String? description,
+    required VoidCallback onTap,
+    Widget? trailing,
+    bool isDestructive = false,
+  }) {
+    return _buildRow(
+      icon: icon,
+      title: title,
+      description: description,
+      isDestructive: isDestructive,
+      onTap: onTap,
+      trailing:
+          trailing ??
+          Icon(
+            Icons.arrow_forward_ios_rounded,
+            color: isDestructive
+                ? Colors.redAccent.withValues(alpha: 0.7)
+                : AppColors.subtext,
+            size: 14,
+          ),
+    );
+  }
+
+  Widget _buildRow({
+    required IconData icon,
+    required String title,
+    String? description,
+    required VoidCallback onTap,
+    required Widget trailing,
+    bool isActive = false,
+    bool isEnabled = true,
+    bool isDestructive = false,
+  }) {
+    final Color iconBgColor = isDestructive
+        ? Colors.redAccent.withValues(alpha: 0.12)
+        : isActive
+        ? AppColors.accent.withValues(alpha: 0.14)
+        : Colors.white.withValues(alpha: 0.05);
+    final Color iconFgColor = isDestructive
+        ? Colors.redAccent
+        : isActive
+        ? AppColors.accent
+        : AppColors.subtext;
+
     return InkWell(
-      onTap: isEnabled
-          ? () {
-              HapticFeedback.selectionClick();
-              onTap();
-            }
-          : null,
-      splashColor: AppColors.accent.withValues(alpha: 0.08),
+      onTap: isEnabled ? onTap : null,
+      splashColor: (isDestructive ? Colors.redAccent : AppColors.accent)
+          .withValues(alpha: 0.08),
       highlightColor: Colors.transparent,
       child: AnimatedOpacity(
         duration: const Duration(milliseconds: 200),
         opacity: isEnabled ? 1.0 : 0.38,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
           child: Row(
             children: [
               Container(
-                width: 38,
-                height: 38,
+                width: 34,
+                height: 34,
                 decoration: BoxDecoration(
-                  color: (value && isEnabled)
-                      ? iconColor.withValues(alpha: 0.16)
-                      : const Color(0xFF1F1F26),
-                  borderRadius: BorderRadius.circular(11),
-                  border: Border.all(
-                    color: (value && isEnabled)
-                        ? iconColor.withValues(alpha: 0.35)
-                        : const Color(0xFF2B2B36),
-                    width: 1.0,
-                  ),
+                  color: iconBgColor,
+                  borderRadius: BorderRadius.circular(10),
                 ),
-                child: Icon(
-                  icon,
-                  color: (value && isEnabled) ? iconColor : AppColors.subtext,
-                  size: 20,
-                ),
+                child: Icon(icon, color: iconFgColor, size: 18),
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -639,160 +653,33 @@ class SettingsView extends ConsumerWidget {
                     Text(
                       title,
                       style: TextStyle(
-                        fontFamily: 'BebasNeue',
-                        fontSize: 17,
-                        fontWeight: FontWeight.w900,
-                        color: isEnabled
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: isDestructive
+                            ? Colors.redAccent
+                            : isEnabled
                             ? AppColors.headingWhite
                             : AppColors.subtext,
-                        letterSpacing: 0.8,
                       ),
                     ),
-                    const SizedBox(height: 2),
-                    Text(
-                      description,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: AppColors.subtext,
-                        height: 1.25,
+                    if (description != null) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        description,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: AppColors.subtext,
+                          height: 1.25,
+                        ),
                       ),
-                    ),
+                    ],
                   ],
                 ),
               ),
               const SizedBox(width: 12),
-              _PremiumSwitch(
-                value: value && isEnabled,
-                onTap: isEnabled ? onTap : () {},
-              ),
+              trailing,
             ],
           ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildActionRow({
-    required IconData icon,
-    required Color iconColor,
-    required String title,
-    required String description,
-    required VoidCallback onTap,
-    Widget? trailing,
-  }) {
-    return InkWell(
-      onTap: onTap,
-      splashColor: AppColors.accent.withValues(alpha: 0.08),
-      highlightColor: Colors.transparent,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        child: Row(
-          children: [
-            Container(
-              width: 38,
-              height: 38,
-              decoration: BoxDecoration(
-                color: iconColor.withValues(alpha: 0.14),
-                borderRadius: BorderRadius.circular(11),
-                border: Border.all(
-                  color: iconColor.withValues(alpha: 0.3),
-                  width: 1.0,
-                ),
-              ),
-              child: Icon(icon, color: iconColor, size: 20),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: TextStyle(
-                      fontFamily: 'BebasNeue',
-                      fontSize: 16,
-                      color: AppColors.headingWhite,
-                      letterSpacing: 0.8,
-                    ),
-                  ),
-                  const SizedBox(height: 3),
-                  Text(
-                    description,
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: AppColors.subtext,
-                      height: 1.3,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 14),
-            trailing ??
-                const Icon(
-                  Icons.arrow_forward_ios_rounded,
-                  color: Color(0xFF7E7E90),
-                  size: 14,
-                ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildSocialButton({
-    required IconData icon,
-    required Color iconColor,
-    required String text,
-    required String url,
-  }) {
-    return InkWell(
-      onTap: () {
-        HapticFeedback.lightImpact();
-        _launchExternalUrl(url);
-      },
-      borderRadius: BorderRadius.circular(12),
-      splashColor: iconColor.withValues(alpha: 0.12),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: const Color(0xFF262634), width: 1.0),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 32,
-              height: 32,
-              decoration: BoxDecoration(
-                color: iconColor.withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(9),
-                border: Border.all(
-                  color: iconColor.withValues(alpha: 0.35),
-                  width: 1.0,
-                ),
-              ),
-              child: Icon(icon, color: iconColor, size: 16),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                text,
-                style: TextStyle(
-                  fontFamily: 'BebasNeue',
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.headingWhite,
-                  letterSpacing: 0.8,
-                ),
-              ),
-            ),
-            const Icon(
-              Icons.open_in_new_rounded,
-              color: Color(0xFF7E7E90),
-              size: 15,
-            ),
-          ],
         ),
       ),
     );
@@ -816,7 +703,9 @@ class SettingsView extends ConsumerWidget {
         side: BorderSide(color: Color(0xFF242430), width: 1.0),
       ),
       builder: (sheetContext) {
-        return SafeArea(
+        return DefaultTextStyle.merge(
+          style: const TextStyle(fontFamily: 'sans-serif'),
+          child: SafeArea(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
             child: Column(
@@ -834,11 +723,9 @@ class SettingsView extends ConsumerWidget {
                 Text(
                   l10n.chooseLanguageTitle,
                   style: TextStyle(
-                    fontFamily: 'BebasNeue',
-                    fontSize: 22,
-                    fontWeight: FontWeight.w900,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
                     color: AppColors.headingWhite,
-                    letterSpacing: 1.0,
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -847,10 +734,10 @@ class SettingsView extends ConsumerWidget {
                     shrinkWrap: true,
                     physics: const BouncingScrollPhysics(),
                     itemCount: localeOptions.length,
-                    separatorBuilder: (_, _) => const Divider(
+                    separatorBuilder: (_, _) => Divider(
                       height: 1,
                       thickness: 1,
-                      color: Color(0xFF1E1E26),
+                      color: Colors.white.withValues(alpha: 0.06),
                       indent: 12,
                       endIndent: 12,
                     ),
@@ -877,21 +764,13 @@ class SettingsView extends ConsumerWidget {
                           child: Row(
                             children: [
                               Container(
-                                width: 36,
-                                height: 36,
+                                width: 34,
+                                height: 34,
                                 decoration: BoxDecoration(
                                   color: isSelected
-                                      ? AppColors.accent.withValues(alpha: 0.16)
-                                      : const Color(0xFF1F1F26),
+                                      ? AppColors.accent.withValues(alpha: 0.14)
+                                      : Colors.white.withValues(alpha: 0.05),
                                   borderRadius: BorderRadius.circular(10),
-                                  border: Border.all(
-                                    color: isSelected
-                                        ? AppColors.accent.withValues(
-                                            alpha: 0.35,
-                                          )
-                                        : const Color(0xFF2B2B36),
-                                    width: 1.0,
-                                  ),
                                 ),
                                 child: Icon(
                                   code == null
@@ -911,17 +790,15 @@ class SettingsView extends ConsumerWidget {
                                     Text(
                                       title,
                                       style: TextStyle(
-                                        fontFamily: 'BebasNeue',
-                                        fontSize: 16,
+                                        fontSize: 14,
                                         fontWeight: isSelected
-                                            ? FontWeight.w900
+                                            ? FontWeight.w600
                                             : FontWeight.w500,
                                         color: isSelected
                                             ? AppColors.headingWhite
                                             : AppColors.headingWhite.withValues(
                                                 alpha: 0.85,
                                               ),
-                                        letterSpacing: 0.8,
                                       ),
                                     ),
                                     const SizedBox(height: 2),
@@ -968,6 +845,7 @@ class SettingsView extends ConsumerWidget {
               ],
             ),
           ),
+        ),
         );
       },
     );
@@ -1063,51 +941,35 @@ class _PremiumSwitch extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 240),
+        duration: const Duration(milliseconds: 200),
         curve: Curves.easeInOut,
-        width: 48,
-        height: 26,
+        width: 44,
+        height: 24,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(15),
+          borderRadius: BorderRadius.circular(12),
           color: value
-              ? AppColors.accent.withValues(alpha: 0.18)
-              : const Color(0xFF1E1E24),
+              ? AppColors.accent.withValues(alpha: 0.2)
+              : Colors.white.withValues(alpha: 0.06),
           border: Border.all(
             color: value ? AppColors.accent : const Color(0xFF33333C),
             width: 1.5,
           ),
-          boxShadow: [
-            if (value)
-              BoxShadow(
-                color: AppColors.accent.withValues(alpha: 0.32),
-                blurRadius: 8,
-                spreadRadius: 0.8,
-              ),
-          ],
         ),
         child: Stack(
           children: [
             AnimatedAlign(
-              duration: const Duration(milliseconds: 240),
+              duration: const Duration(milliseconds: 200),
               curve: Curves.easeInOut,
               alignment: value ? Alignment.centerRight : Alignment.centerLeft,
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 3),
                 child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 240),
-                  width: 18,
-                  height: 18,
+                  duration: const Duration(milliseconds: 200),
+                  width: 16,
+                  height: 16,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: value ? AppColors.accent : const Color(0xFF888896),
-                    boxShadow: [
-                      if (value)
-                        BoxShadow(
-                          color: AppColors.accent.withValues(alpha: 0.5),
-                          blurRadius: 4,
-                          spreadRadius: 0.5,
-                        ),
-                    ],
                   ),
                 ),
               ),

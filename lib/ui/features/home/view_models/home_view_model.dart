@@ -26,7 +26,7 @@ class HomeViewModelState {
     this.isSoundEffectsEnabled = true,
     this.tubeSize = 'medium',
     this.levelStars = const {},
-    this.activeTheme = ThemePack.midnight,
+    this.activeTheme = ThemePack.neon,
     this.areThemesUnlocked = false,
     this.customBackgroundImagePath,
     this.isHolidayModeEnabled = false,
@@ -169,7 +169,7 @@ class HomeViewModel extends StateNotifier<HomeViewModelState> {
       final localeCode = _progressRepository.getLocale();
       final theme = ThemePack.values.firstWhere(
         (t) => t.name == themeName,
-        orElse: () => ThemePack.midnight,
+        orElse: () => ThemePack.neon,
       );
       AppColors.setTheme(theme);
       final waterColors = _progressRepository.getWaterColors();
