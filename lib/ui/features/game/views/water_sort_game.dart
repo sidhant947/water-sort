@@ -124,6 +124,7 @@ class WaterSortGame extends FlameGame with TapCallbacks, ScaleCallbacks {
         _tubes[i].isSelected = _state.selectedTubeIndex == i;
         _tubes[i].isSuperHardModeEnabled = _state.isSuperHardModeEnabled;
         _tubes[i].isBlurSolvedTubesEnabled = _state.isBlurSolvedTubesEnabled;
+        _tubes[i].isColorblindModeEnabled = _state.isColorblindModeEnabled;
         _tubes[i].isInstantPouringEnabled = _state.isInstantPouringEnabled;
         _tubes[i].isHintSource = _state.hintFromIndex == i;
         _tubes[i].isHintTarget = _state.hintToIndex == i;
@@ -375,6 +376,7 @@ class WaterSortGame extends FlameGame with TapCallbacks, ScaleCallbacks {
         )
           ..isSuperHardModeEnabled = _state.isSuperHardModeEnabled
           ..isBlurSolvedTubesEnabled = _state.isBlurSolvedTubesEnabled
+          ..isColorblindModeEnabled = _state.isColorblindModeEnabled
           ..isInstantPouringEnabled = _state.isInstantPouringEnabled
           ..isHintSource = _state.hintFromIndex == i
           ..isHintTarget = _state.hintToIndex == i;
@@ -585,6 +587,7 @@ class TubeComponent extends PositionComponent {
   bool isSelected;
   bool isSuperHardModeEnabled = false;
   bool isBlurSolvedTubesEnabled = false;
+  bool isColorblindModeEnabled = true;
   bool isInstantPouringEnabled = false;
   bool isHintSource = false;
   bool isHintTarget = false;
@@ -909,6 +912,7 @@ class TubeComponent extends PositionComponent {
   }
 
   void _renderIcons(Canvas canvas) {
+    if (!isColorblindModeEnabled) return;
     final double segmentHeight = (size.y - 12) / tube.capacity;
 
     int totalIcons = tube.colors.length;

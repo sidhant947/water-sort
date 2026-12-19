@@ -91,6 +91,14 @@ class ProgressRepository {
     await _hiveService.setBlurSolvedTubesEnabled(enabled);
   }
 
+  bool isColorblindModeEnabled() {
+    return _hiveService.isColorblindModeEnabled();
+  }
+
+  Future<void> setColorblindModeEnabled(bool enabled) async {
+    await _hiveService.setColorblindModeEnabled(enabled);
+  }
+
   bool isInstantPouringEnabled() {
     return _hiveService.isInstantPouringEnabled();
   }
@@ -270,10 +278,7 @@ class ProgressRepository {
     if (customInts != null && customInts.length == AppColors.defaultWaterColors.length) {
       return customInts.map((i) => Color(i)).toList();
     }
-    return List.generate(
-      AppColors.defaultWaterColors.length,
-      (i) => AppColors.defaultWaterColors[i].computeLuminance() > 0.5 ? Colors.black : Colors.white,
-    );
+    return List.of(AppColors.defaultWaterIconColors);
   }
 
   Future<void> saveWaterIconColors(List<Color> colors) async {

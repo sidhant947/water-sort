@@ -130,6 +130,17 @@ class HiveService {
     await _settingsBox.put('${profileId}_blur_solved_tubes', enabled);
   }
 
+  bool isColorblindModeEnabled() {
+    final profileId = _getActiveProfileIdSync();
+    final val = _settingsBox.get('${profileId}_colorblind_mode');
+    return val == null ? true : val == true;
+  }
+
+  Future<void> setColorblindModeEnabled(bool enabled) async {
+    final profileId = _getActiveProfileIdSync();
+    await _settingsBox.put('${profileId}_colorblind_mode', enabled);
+  }
+
   bool isInstantPouringEnabled() {
     final profileId = _getActiveProfileIdSync();
     final val = _settingsBox.get('${profileId}_instant_pouring');

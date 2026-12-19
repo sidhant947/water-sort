@@ -19,6 +19,7 @@ class HomeViewModelState {
     this.isTimerEnabled = true,
     this.isSuperHardModeEnabled = false,
     this.isBlurSolvedTubesEnabled = false,
+    this.isColorblindModeEnabled = true,
     this.isInstantPouringEnabled = false,
     this.isHintHelperEnabled = false,
     this.isCheckButtonEnabled = false,
@@ -43,6 +44,7 @@ class HomeViewModelState {
   final bool isTimerEnabled;
   final bool isSuperHardModeEnabled;
   final bool isBlurSolvedTubesEnabled;
+  final bool isColorblindModeEnabled;
   final bool isInstantPouringEnabled;
   final bool isHintHelperEnabled;
   final bool isCheckButtonEnabled;
@@ -67,6 +69,7 @@ class HomeViewModelState {
     bool? isTimerEnabled,
     bool? isSuperHardModeEnabled,
     bool? isBlurSolvedTubesEnabled,
+    bool? isColorblindModeEnabled,
     bool? isInstantPouringEnabled,
     bool? isHintHelperEnabled,
     bool? isCheckButtonEnabled,
@@ -93,6 +96,8 @@ class HomeViewModelState {
           isSuperHardModeEnabled ?? this.isSuperHardModeEnabled,
       isBlurSolvedTubesEnabled:
           isBlurSolvedTubesEnabled ?? this.isBlurSolvedTubesEnabled,
+      isColorblindModeEnabled:
+          isColorblindModeEnabled ?? this.isColorblindModeEnabled,
       isInstantPouringEnabled:
           isInstantPouringEnabled ?? this.isInstantPouringEnabled,
       isHintHelperEnabled: isHintHelperEnabled ?? this.isHintHelperEnabled,
@@ -151,6 +156,7 @@ class HomeViewModel extends StateNotifier<HomeViewModelState> {
       final isTimerEnabled = _progressRepository.isTimerEnabled();
       final isSuperHardModeEnabled = _progressRepository.isSuperHardModeEnabled();
       final isBlurSolvedTubesEnabled = _progressRepository.isBlurSolvedTubesEnabled();
+      final isColorblindModeEnabled = _progressRepository.isColorblindModeEnabled();
       final isInstantPouringEnabled = _progressRepository.isInstantPouringEnabled();
       final isHintHelperEnabled = _progressRepository.isHintHelperEnabled();
       final isCheckButtonEnabled = isHintHelperEnabled && _progressRepository.isCheckButtonEnabled();
@@ -183,6 +189,7 @@ class HomeViewModel extends StateNotifier<HomeViewModelState> {
         isTimerEnabled: isTimerEnabled,
         isSuperHardModeEnabled: isSuperHardModeEnabled,
         isBlurSolvedTubesEnabled: isBlurSolvedTubesEnabled,
+        isColorblindModeEnabled: isColorblindModeEnabled,
         isInstantPouringEnabled: isInstantPouringEnabled,
         isHintHelperEnabled: isHintHelperEnabled,
         isCheckButtonEnabled: isCheckButtonEnabled,
@@ -264,6 +271,12 @@ class HomeViewModel extends StateNotifier<HomeViewModelState> {
     final newValue = !state.isBlurSolvedTubesEnabled;
     await _progressRepository.setBlurSolvedTubesEnabled(newValue);
     state = state.copyWith(isBlurSolvedTubesEnabled: newValue);
+  }
+
+  Future<void> toggleColorblindMode() async {
+    final newValue = !state.isColorblindModeEnabled;
+    await _progressRepository.setColorblindModeEnabled(newValue);
+    state = state.copyWith(isColorblindModeEnabled: newValue);
   }
 
   Future<void> toggleInstantPouring() async {
@@ -389,10 +402,7 @@ class HomeViewModel extends StateNotifier<HomeViewModelState> {
   Future<void> resetWaterColors() async {
     await _progressRepository.resetWaterColors();
     final defaults = List<Color>.of(AppColors.defaultWaterColors);
-    final defaultIcons = List.generate(
-      defaults.length,
-      (i) => defaults[i].computeLuminance() > 0.5 ? Colors.black : Colors.white,
-    );
+    final defaultIcons = List<Color>.of(AppColors.defaultWaterIconColors);
     AppColors.setWaterColors(defaults);
     AppColors.setWaterIconColors(defaultIcons);
     state = state.copyWith(

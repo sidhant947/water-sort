@@ -143,12 +143,12 @@ class AppColors {
     Icons.grass_rounded,
   ];
 
-  static final List<Color> _defaultWaterIconColors = List.generate(
+  static final List<Color> defaultWaterIconColors = List.filled(
     defaultWaterColors.length,
-    (i) => defaultWaterColors[i].computeLuminance() > 0.5 ? Colors.black : Colors.white,
+    Colors.white,
   );
 
-  static List<Color> _waterIconColors = List.of(_defaultWaterIconColors);
+  static List<Color> _waterIconColors = List.of(defaultWaterIconColors);
 
   static List<Color> get waterIconColors => _waterIconColors;
 

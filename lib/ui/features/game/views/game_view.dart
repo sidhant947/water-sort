@@ -110,6 +110,7 @@ class _GameViewState extends ConsumerState<GameView> {
               prev?.hintToIndex != next.hintToIndex ||
               prev?.isComplete != next.isComplete ||
               prev?.isBlurSolvedTubesEnabled != next.isBlurSolvedTubesEnabled ||
+              prev?.isColorblindModeEnabled != next.isColorblindModeEnabled ||
               prev?.isInstantPouringEnabled != next.isInstantPouringEnabled ||
               prev?.isSoundEffectsEnabled != next.isSoundEffectsEnabled ||
               prev?.tubeSize != next.tubeSize ||

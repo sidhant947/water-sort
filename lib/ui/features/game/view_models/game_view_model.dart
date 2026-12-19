@@ -39,6 +39,7 @@ class GameViewModelState {
     this.isProgressSaved = false,
     this.isSuperHardModeEnabled = false,
     this.isBlurSolvedTubesEnabled = false,
+    this.isColorblindModeEnabled = true,
     this.isInstantPouringEnabled = false,
     this.isHintHelperEnabled = false,
     this.isCheckButtonEnabled = false,
@@ -71,6 +72,7 @@ class GameViewModelState {
   final bool isProgressSaved;
   final bool isSuperHardModeEnabled;
   final bool isBlurSolvedTubesEnabled;
+  final bool isColorblindModeEnabled;
   final bool isInstantPouringEnabled;
   final bool isHintHelperEnabled;
   final bool isCheckButtonEnabled;
@@ -106,6 +108,7 @@ class GameViewModelState {
     bool? isProgressSaved,
     bool? isSuperHardModeEnabled,
     bool? isBlurSolvedTubesEnabled,
+    bool? isColorblindModeEnabled,
     bool? isInstantPouringEnabled,
     bool? isHintHelperEnabled,
     bool? isCheckButtonEnabled,
@@ -141,6 +144,7 @@ class GameViewModelState {
       isProgressSaved: isProgressSaved ?? this.isProgressSaved,
       isSuperHardModeEnabled: isSuperHardModeEnabled ?? this.isSuperHardModeEnabled,
       isBlurSolvedTubesEnabled: isBlurSolvedTubesEnabled ?? this.isBlurSolvedTubesEnabled,
+      isColorblindModeEnabled: isColorblindModeEnabled ?? this.isColorblindModeEnabled,
       isInstantPouringEnabled: isInstantPouringEnabled ?? this.isInstantPouringEnabled,
       isHintHelperEnabled: isHintHelperEnabled ?? this.isHintHelperEnabled,
       isCheckButtonEnabled: isCheckButtonEnabled ?? this.isCheckButtonEnabled,
@@ -248,6 +252,7 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
 
         final isSuperHard = _progressRepository.isSuperHardModeEnabled();
         final isBlurSolved = _progressRepository.isBlurSolvedTubesEnabled();
+        final isColorblindMode = _progressRepository.isColorblindModeEnabled();
         final isInstantPouring = _progressRepository.isInstantPouringEnabled();
         final isHintHelper = _progressRepository.isHintHelperEnabled();
         final isCheckButton = isHintHelper && _progressRepository.isCheckButtonEnabled();
@@ -263,6 +268,7 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
           moveHistory: savedHistory,
           isSuperHardModeEnabled: isSuperHard,
           isBlurSolvedTubesEnabled: isBlurSolved,
+          isColorblindModeEnabled: isColorblindMode,
           isInstantPouringEnabled: isInstantPouring,
           isHintHelperEnabled: isHintHelper,
           isCheckButtonEnabled: isCheckButton,
@@ -282,6 +288,7 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
       final level = _levelGenerator.generate(levelNumber);
       final isSuperHard = _progressRepository.isSuperHardModeEnabled();
       final isBlurSolved = _progressRepository.isBlurSolvedTubesEnabled();
+      final isColorblindMode = _progressRepository.isColorblindModeEnabled();
       final isInstantPouring = _progressRepository.isInstantPouringEnabled();
       final isHintHelper = _progressRepository.isHintHelperEnabled();
       final isCheckButton = isHintHelper && _progressRepository.isCheckButtonEnabled();
@@ -295,6 +302,7 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
         level: level,
         isSuperHardModeEnabled: isSuperHard,
         isBlurSolvedTubesEnabled: isBlurSolved,
+        isColorblindModeEnabled: isColorblindMode,
         isInstantPouringEnabled: isInstantPouring,
         isHintHelperEnabled: isHintHelper,
         isCheckButtonEnabled: isCheckButton,
@@ -325,6 +333,7 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
     final int levelSeed = seed ?? DateTime.now().millisecondsSinceEpoch;
     final isSuperHard = _progressRepository.isSuperHardModeEnabled();
     final isBlurSolved = _progressRepository.isBlurSolvedTubesEnabled();
+    final isColorblindMode = _progressRepository.isColorblindModeEnabled();
     final isInstantPouring = _progressRepository.isInstantPouringEnabled();
     final isHintHelper = _progressRepository.isHintHelperEnabled();
     final isCheckButton = isHintHelper && _progressRepository.isCheckButtonEnabled();
@@ -342,6 +351,7 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
       randomCapacity: capacity,
       isSuperHardModeEnabled: isSuperHard,
       isBlurSolvedTubesEnabled: isBlurSolved,
+      isColorblindModeEnabled: isColorblindMode,
       isInstantPouringEnabled: isInstantPouring,
       isHintHelperEnabled: isHintHelper,
       isCheckButtonEnabled: isCheckButton,
@@ -402,6 +412,7 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
           moveHistory: savedHistory,
           isSuperHardModeEnabled: isSuperHard,
           isBlurSolvedTubesEnabled: isBlurSolved,
+          isColorblindModeEnabled: isColorblindMode,
           isInstantPouringEnabled: isInstantPouring,
           isHintHelperEnabled: isHintHelper,
           isCheckButtonEnabled: isCheckButton,

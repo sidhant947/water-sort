@@ -449,6 +449,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get visualsTitle => 'OPTIK';
 
   @override
+  String get colorblindModeTitle => 'Farbenblind-Modus';
+
+  @override
+  String get colorblindModeDesc =>
+      'Symbole über den Flüssigkeitsfarben anzeigen, um sie leichter zu unterscheiden.';
+
+  @override
   String get frostSolvedTubesTitle => 'Gelöste Röhrchen gefrieren';
 
   @override

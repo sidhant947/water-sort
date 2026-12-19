@@ -183,6 +183,8 @@
   "liquidColorsResetSuccess": "Flüssigkeitsfarben auf Standard zurückgesetzt.",
   "resetAllUpper": "Alles zurücksetzen",
   "visualsTitle": "OPTIK",
+  "colorblindModeTitle": "Farbenblind-Modus",
+  "colorblindModeDesc": "Symbole über den Flüssigkeitsfarben anzeigen, um sie leichter zu unterscheiden.",
   "frostSolvedTubesTitle": "Gelöste Röhrchen gefrieren",
   "frostSolvedTubesDesc": "Wende einen Mattglas-Effekt auf fertiggestellte Röhrchen an, um dich leicht auf die aktiven zu konzentrieren.",
   "tubeThicknessTitle": "Röhrchen-Dicke",

@@ -217,6 +217,38 @@ class CustomizationView extends ConsumerWidget {
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
                   children: [
+                    _buildSectionHeader(title: l10n.visualsTitle),
+                    _buildCardGroup(
+                      children: [
+                        _buildSettingRow(
+                          icon: Icons.visibility_rounded,
+                          title: l10n.colorblindModeTitle,
+                          description: l10n.colorblindModeDesc,
+                          value: state.isColorblindModeEnabled,
+                          onTap: () => ref
+                              .read(homeViewModelProvider.notifier)
+                              .toggleColorblindMode(),
+                        ),
+                        _buildDivider(),
+                        _buildSettingRow(
+                          icon: Icons.blur_on_rounded,
+                          title: l10n.frostSolvedTubesTitle,
+                          description: l10n.frostSolvedTubesDesc,
+                          value: state.isBlurSolvedTubesEnabled,
+                          onTap: () => ref
+                              .read(homeViewModelProvider.notifier)
+                              .toggleBlurSolvedTubes(),
+                        ),
+                        _buildDivider(),
+                        _buildTubeSizeSelector(context, ref, state.tubeSize),
+                        _buildDivider(),
+                        _buildCustomBackgroundTile(
+                          context,
+                          ref,
+                          state.customBackgroundImagePath,
+                        ),
+                      ],
+                    ),
                     _buildSectionHeader(
                       title: l10n.themePalettesTitle,
                       trailing: Container(
@@ -415,28 +447,11 @@ class CustomizationView extends ConsumerWidget {
                         ],
                       ),
                     ),
-                    _buildLiquidColorsGrid(context, ref, state.customWaterColors),
-                    _buildSectionHeader(title: l10n.visualsTitle),
-                    _buildCardGroup(
-                      children: [
-                        _buildSettingRow(
-                          icon: Icons.blur_on_rounded,
-                          title: l10n.frostSolvedTubesTitle,
-                          description: l10n.frostSolvedTubesDesc,
-                          value: state.isBlurSolvedTubesEnabled,
-                          onTap: () => ref
-                              .read(homeViewModelProvider.notifier)
-                              .toggleBlurSolvedTubes(),
-                        ),
-                        _buildDivider(),
-                        _buildTubeSizeSelector(context, ref, state.tubeSize),
-                        _buildDivider(),
-                        _buildCustomBackgroundTile(
-                          context,
-                          ref,
-                          state.customBackgroundImagePath,
-                        ),
-                      ],
+                    _buildLiquidColorsGrid(
+                      context,
+                      ref,
+                      state.customWaterColors,
+                      state.isColorblindModeEnabled,
                     ),
                   ],
                 ),
@@ -917,6 +932,7 @@ class CustomizationView extends ConsumerWidget {
     BuildContext context,
     WidgetRef ref,
     List<Color> colors,
+    bool isColorblindModeEnabled,
   ) {
     return GridView.builder(
       shrinkWrap: true,
@@ -955,11 +971,13 @@ class CustomizationView extends ConsumerWidget {
                     color: color,
                     shape: BoxShape.circle,
                   ),
-                  child: Icon(
-                    AppColors.getIconForSlot(index),
-                    size: 15,
-                    color: iconColor,
-                  ),
+                  child: isColorblindModeEnabled
+                      ? Icon(
+                          AppColors.getIconForSlot(index),
+                          size: 15,
+                          color: iconColor,
+                        )
+                      : null,
                 ),
                 const SizedBox(height: 6),
                 Padding(
@@ -1455,9 +1473,8 @@ class CustomizationView extends ConsumerWidget {
                                     setState(() {
                                       currentColor = defaultColor;
                                       currentHsl = HSLColor.fromColor(defaultColor);
-                                      currentIconColor = defaultColor.computeLuminance() > 0.5
-                                          ? Colors.black
-                                          : Colors.white;
+                                      currentIconColor =
+                                          AppColors.defaultWaterIconColors[slotIndex];
                                       textController.text =
                                           (defaultColor.toARGB32() & 0xFFFFFF)
                                               .toRadixString(16)

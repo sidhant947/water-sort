@@ -447,6 +447,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get visualsTitle => 'VISUALS';
 
   @override
+  String get colorblindModeTitle => 'Colorblind Mode';
+
+  @override
+  String get colorblindModeDesc =>
+      'Show distinct icons on top of liquid colors to help tell them apart.';
+
+  @override
   String get frostSolvedTubesTitle => 'Frost Solved Tubes';
 
   @override

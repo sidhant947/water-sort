@@ -183,6 +183,8 @@
   "liquidColorsResetSuccess": "Liquid colors reset to default.",
   "resetAllUpper": "Reset All",
   "visualsTitle": "VISUALS",
+  "colorblindModeTitle": "Colorblind Mode",
+  "colorblindModeDesc": "Show distinct icons on top of liquid colors to help tell them apart.",
   "frostSolvedTubesTitle": "Frost Solved Tubes",
   "frostSolvedTubesDesc": "Apply an icy glass frosting effect to completed tubes to easily focus on active ones.",
   "tubeThicknessTitle": "Tube Thickness",

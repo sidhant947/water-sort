@@ -911,6 +911,18 @@ abstract class AppLocalizations {
   /// **'VISUALS'**
   String get visualsTitle;
 
+  /// No description provided for @colorblindModeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Colorblind Mode'**
+  String get colorblindModeTitle;
+
+  /// No description provided for @colorblindModeDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Show distinct icons on top of liquid colors to help tell them apart.'**
+  String get colorblindModeDesc;
+
   /// No description provided for @frostSolvedTubesTitle.
   ///
   /// In en, this message translates to:
