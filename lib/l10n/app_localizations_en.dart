@@ -329,6 +329,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Liquid pouring sounds, tube completion chimes, and victory fanfare.';
 
   @override
+  String get settingHapticFeedbackTitle => 'Haptic Feedback';
+
+  @override
+  String get settingHapticFeedbackDesc =>
+      'Subtle vibrations on taps, pours, and level completion.';
+
+  @override
   String get settingTurnOffAnimationsTitle => 'Turn Off Animations';
 
   @override

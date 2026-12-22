@@ -170,7 +170,9 @@ class CustomizationView extends ConsumerWidget {
                     GestureDetector(
                       behavior: HitTestBehavior.opaque,
                       onTap: () {
-                        HapticFeedback.lightImpact();
+                        if (state.isHapticFeedbackEnabled) {
+                          HapticFeedback.lightImpact();
+                        }
                         Navigator.pop(context);
                       },
                       child: ConstrainedBox(
@@ -225,6 +227,7 @@ class CustomizationView extends ConsumerWidget {
                           title: l10n.colorblindModeTitle,
                           description: l10n.colorblindModeDesc,
                           value: state.isColorblindModeEnabled,
+                          isHapticEnabled: state.isHapticFeedbackEnabled,
                           onTap: () => ref
                               .read(homeViewModelProvider.notifier)
                               .toggleColorblindMode(),
@@ -235,6 +238,7 @@ class CustomizationView extends ConsumerWidget {
                           title: l10n.frostSolvedTubesTitle,
                           description: l10n.frostSolvedTubesDesc,
                           value: state.isBlurSolvedTubesEnabled,
+                          isHapticEnabled: state.isHapticFeedbackEnabled,
                           onTap: () => ref
                               .read(homeViewModelProvider.notifier)
                               .toggleBlurSolvedTubes(),
@@ -302,7 +306,9 @@ class CustomizationView extends ConsumerWidget {
                                 padding: const EdgeInsets.only(right: 10),
                                 child: GestureDetector(
                                   onTap: () {
-                                    HapticFeedback.selectionClick();
+                                    if (state.isHapticFeedbackEnabled) {
+                                      HapticFeedback.selectionClick();
+                                    }
                                     ref
                                         .read(homeViewModelProvider.notifier)
                                         .setThemePack(theme);
@@ -355,7 +361,9 @@ class CustomizationView extends ConsumerWidget {
                         children: [
                           GestureDetector(
                             onTap: () {
-                              HapticFeedback.lightImpact();
+                              if (state.isHapticFeedbackEnabled) {
+                                HapticFeedback.lightImpact();
+                              }
                               _showJsonThemeDialog(
                                 context,
                                 ref,
@@ -399,7 +407,9 @@ class CustomizationView extends ConsumerWidget {
                           const SizedBox(width: 6),
                           GestureDetector(
                             onTap: () {
-                              HapticFeedback.lightImpact();
+                              if (state.isHapticFeedbackEnabled) {
+                                HapticFeedback.lightImpact();
+                              }
                               ref
                                   .read(homeViewModelProvider.notifier)
                                   .resetWaterColors();
@@ -537,7 +547,11 @@ class CustomizationView extends ConsumerWidget {
                 return Expanded(
                   child: GestureDetector(
                     onTap: () {
-                      HapticFeedback.selectionClick();
+                      if (ref
+                          .read(homeViewModelProvider)
+                          .isHapticFeedbackEnabled) {
+                        HapticFeedback.selectionClick();
+                      }
                       ref
                           .read(homeViewModelProvider.notifier)
                           .setTubeSize(opt['key']!);
@@ -645,13 +659,16 @@ class CustomizationView extends ConsumerWidget {
     required bool value,
     required VoidCallback onTap,
     bool isEnabled = true,
+    bool isHapticEnabled = true,
   }) {
     final bool isActive = value && isEnabled;
 
     return InkWell(
       onTap: isEnabled
           ? () {
-              HapticFeedback.selectionClick();
+              if (isHapticEnabled) {
+                HapticFeedback.selectionClick();
+              }
               onTap();
             }
           : null,
@@ -711,7 +728,9 @@ class CustomizationView extends ConsumerWidget {
                 value: isActive,
                 onTap: isEnabled
                     ? () {
-                        HapticFeedback.selectionClick();
+                        if (isHapticEnabled) {
+                          HapticFeedback.selectionClick();
+                        }
                         onTap();
                       }
                     : () {},
@@ -802,7 +821,11 @@ class CustomizationView extends ConsumerWidget {
                 final isSelected = customBgPath == assetPath;
                 return GestureDetector(
                   onTap: () {
-                    HapticFeedback.lightImpact();
+                    if (ref
+                        .read(homeViewModelProvider)
+                        .isHapticFeedbackEnabled) {
+                      HapticFeedback.lightImpact();
+                    }
                     ref
                         .read(homeViewModelProvider.notifier)
                         .setPresetBackgroundImage(assetPath);
@@ -949,7 +972,9 @@ class CustomizationView extends ConsumerWidget {
         final iconColor = AppColors.getIconColorForSlot(index);
         return GestureDetector(
           onTap: () {
-            HapticFeedback.selectionClick();
+            if (ref.read(homeViewModelProvider).isHapticFeedbackEnabled) {
+              HapticFeedback.selectionClick();
+            }
             _showColorPickerDialog(context, ref, index, color, iconColor);
           },
           child: Container(
@@ -1211,7 +1236,11 @@ class CustomizationView extends ConsumerWidget {
                           Expanded(
                             child: GestureDetector(
                               onTap: () {
-                                HapticFeedback.selectionClick();
+                                if (ref
+                                    .read(homeViewModelProvider)
+                                    .isHapticFeedbackEnabled) {
+                                  HapticFeedback.selectionClick();
+                                }
                                 setState(() {
                                   currentIconColor = Colors.white;
                                 });
@@ -1261,7 +1290,11 @@ class CustomizationView extends ConsumerWidget {
                           Expanded(
                             child: GestureDetector(
                               onTap: () {
-                                HapticFeedback.selectionClick();
+                                if (ref
+                                    .read(homeViewModelProvider)
+                                    .isHapticFeedbackEnabled) {
+                                  HapticFeedback.selectionClick();
+                                }
                                 setState(() {
                                   currentIconColor = Colors.black;
                                 });
@@ -1404,7 +1437,11 @@ class CustomizationView extends ConsumerWidget {
                             (currentColor.toARGB32() & 0xFFFFFF);
                         return GestureDetector(
                           onTap: () {
-                            HapticFeedback.selectionClick();
+                            if (ref
+                                .read(homeViewModelProvider)
+                                .isHapticFeedbackEnabled) {
+                              HapticFeedback.selectionClick();
+                            }
                             setState(() {
                               currentColor = color;
                               currentHsl = HSLColor.fromColor(color);
@@ -1467,7 +1504,11 @@ class CustomizationView extends ConsumerWidget {
                                         MaterialTapTargetSize.shrinkWrap,
                                   ),
                                   onPressed: () {
-                                    HapticFeedback.lightImpact();
+                                    if (ref
+                                        .read(homeViewModelProvider)
+                                        .isHapticFeedbackEnabled) {
+                                      HapticFeedback.lightImpact();
+                                    }
                                     final defaultColor =
                                         AppColors.defaultWaterColors[slotIndex];
                                     setState(() {
@@ -1546,7 +1587,11 @@ class CustomizationView extends ConsumerWidget {
                                         elevation: 0,
                                       ),
                                       onPressed: () {
-                                        HapticFeedback.mediumImpact();
+                                        if (ref
+                                            .read(homeViewModelProvider)
+                                            .isHapticFeedbackEnabled) {
+                                          HapticFeedback.mediumImpact();
+                                        }
                                         ref
                                             .read(
                                               homeViewModelProvider.notifier,

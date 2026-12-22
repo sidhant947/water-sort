@@ -330,6 +330,13 @@ class AppLocalizationsDe extends AppLocalizations {
       'Geräusche beim Umfüllen von Flüssigkeiten, Töne beim Fertigstellen von Röhrchen und Siegesfanfaren.';
 
   @override
+  String get settingHapticFeedbackTitle => 'Haptisches Feedback';
+
+  @override
+  String get settingHapticFeedbackDesc =>
+      'Dezente Vibrationen beim Tippen, Umfüllen und Abschließen eines Levels.';
+
+  @override
   String get settingTurnOffAnimationsTitle => 'Animationen ausschalten';
 
   @override

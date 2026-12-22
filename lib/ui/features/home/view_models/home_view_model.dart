@@ -25,6 +25,7 @@ class HomeViewModelState {
     this.isCheckButtonEnabled = false,
     this.isUndoDecrementsMovesEnabled = false,
     this.isSoundEffectsEnabled = true,
+    this.isHapticFeedbackEnabled = true,
     this.tubeSize = 'medium',
     this.levelStars = const {},
     this.activeTheme = ThemePack.neon,
@@ -50,6 +51,7 @@ class HomeViewModelState {
   final bool isCheckButtonEnabled;
   final bool isUndoDecrementsMovesEnabled;
   final bool isSoundEffectsEnabled;
+  final bool isHapticFeedbackEnabled;
   final String tubeSize;
   final Map<dynamic, dynamic> levelStars;
   final ThemePack activeTheme;
@@ -75,6 +77,7 @@ class HomeViewModelState {
     bool? isCheckButtonEnabled,
     bool? isUndoDecrementsMovesEnabled,
     bool? isSoundEffectsEnabled,
+    bool? isHapticFeedbackEnabled,
     String? tubeSize,
     Map<dynamic, dynamic>? levelStars,
     ThemePack? activeTheme,
@@ -106,6 +109,8 @@ class HomeViewModelState {
           isUndoDecrementsMovesEnabled ?? this.isUndoDecrementsMovesEnabled,
       isSoundEffectsEnabled:
           isSoundEffectsEnabled ?? this.isSoundEffectsEnabled,
+      isHapticFeedbackEnabled:
+          isHapticFeedbackEnabled ?? this.isHapticFeedbackEnabled,
       tubeSize: tubeSize ?? this.tubeSize,
       levelStars: levelStars ?? this.levelStars,
       activeTheme: activeTheme ?? this.activeTheme,
@@ -162,6 +167,7 @@ class HomeViewModel extends StateNotifier<HomeViewModelState> {
       final isCheckButtonEnabled = isHintHelperEnabled && _progressRepository.isCheckButtonEnabled();
       final isUndoDecrementsMovesEnabled = _progressRepository.isUndoDecrementsMovesEnabled();
       final isSoundEffectsEnabled = _progressRepository.isSoundEffectsEnabled();
+      final isHapticFeedbackEnabled = _progressRepository.isHapticFeedbackEnabled();
       final tubeSize = _progressRepository.getTubeSize();
       final levelStars = _progressRepository.getAllLevelStars();
       final themeName = _progressRepository.getThemePack();
@@ -195,6 +201,7 @@ class HomeViewModel extends StateNotifier<HomeViewModelState> {
         isCheckButtonEnabled: isCheckButtonEnabled,
         isUndoDecrementsMovesEnabled: isUndoDecrementsMovesEnabled,
         isSoundEffectsEnabled: isSoundEffectsEnabled,
+        isHapticFeedbackEnabled: isHapticFeedbackEnabled,
         tubeSize: tubeSize,
         levelStars: levelStars,
         activeTheme: theme,
@@ -311,6 +318,12 @@ class HomeViewModel extends StateNotifier<HomeViewModelState> {
     final newValue = !state.isSoundEffectsEnabled;
     await _progressRepository.setSoundEffectsEnabled(newValue);
     state = state.copyWith(isSoundEffectsEnabled: newValue);
+  }
+
+  Future<void> toggleHapticFeedback() async {
+    final newValue = !state.isHapticFeedbackEnabled;
+    await _progressRepository.setHapticFeedbackEnabled(newValue);
+    state = state.copyWith(isHapticFeedbackEnabled: newValue);
   }
 
   Future<void> setTubeSize(String size) async {

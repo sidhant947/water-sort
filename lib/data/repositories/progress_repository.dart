@@ -139,6 +139,14 @@ class ProgressRepository {
     await _hiveService.setSoundEffectsEnabled(enabled);
   }
 
+  bool isHapticFeedbackEnabled() {
+    return _hiveService.isHapticFeedbackEnabled();
+  }
+
+  Future<void> setHapticFeedbackEnabled(bool enabled) async {
+    await _hiveService.setHapticFeedbackEnabled(enabled);
+  }
+
   String getTubeSize() {
     return _hiveService.getTubeSize();
   }

@@ -143,7 +143,7 @@ class HowToPlayView extends StatelessWidget {
               ),
               boxShadow: [
                 BoxShadow(
-                  color: AppColors.accent.withOpacity(0.15),
+                  color: AppColors.accent.withValues(alpha: 0.15),
                   blurRadius: 8,
                 ),
               ],

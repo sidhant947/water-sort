@@ -117,13 +117,13 @@ class _LevelSelectViewState extends ConsumerState<LevelSelectView> {
     required bool isCurrent,
     required bool isLocked,
   }) {
-    Color cardBg = const Color(0xFF16161C).withOpacity(0.85);
+    Color cardBg = const Color(0xFF16161C).withValues(alpha: 0.85);
     Color borderColor = const Color(0xFF222222);
     Widget content;
     bool isClickable = !isLocked;
 
     if (isCompleted) {
-      borderColor = AppColors.accent.withOpacity(0.4);
+      borderColor = AppColors.accent.withValues(alpha: 0.4);
       final state = ref.read(homeViewModelProvider);
       final stars = (state.levelStars[levelNumber] ?? state.levelStars[levelNumber.toString()] ?? 0) as int;
       content = Column(
@@ -134,7 +134,7 @@ class _LevelSelectViewState extends ConsumerState<LevelSelectView> {
             style: TextStyle(
               fontFamily: 'BebasNeue',
               fontSize: 20,
-              color: Colors.white.withOpacity(0.9),
+              color: Colors.white.withValues(alpha: 0.9),
             ),
           ),
           const SizedBox(height: 4),
@@ -197,13 +197,13 @@ class _LevelSelectViewState extends ConsumerState<LevelSelectView> {
           boxShadow: [
             if (isCurrent)
               BoxShadow(
-                color: AppColors.accent.withOpacity(0.2),
+                color: AppColors.accent.withValues(alpha: 0.2),
                 blurRadius: 8,
                 spreadRadius: 1,
               )
             else if (!isLocked)
               BoxShadow(
-                color: Colors.black.withOpacity(0.2),
+                color: Colors.black.withValues(alpha: 0.2),
                 blurRadius: 4,
                 offset: const Offset(0, 2),
               ),

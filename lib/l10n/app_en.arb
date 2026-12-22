@@ -145,6 +145,8 @@
   "sectionAudioAnimations": "AUDIO & ANIMATIONS",
   "settingSoundEffectsTitle": "Sound Effects",
   "settingSoundEffectsDesc": "Liquid pouring sounds, tube completion chimes, and victory fanfare.",
+  "settingHapticFeedbackTitle": "Haptic Feedback",
+  "settingHapticFeedbackDesc": "Subtle vibrations on taps, pours, and level completion.",
   "settingTurnOffAnimationsTitle": "Turn Off Animations",
   "settingTurnOffAnimationsDesc": "Instant gameplay mode. Disables pouring physics, ripples, waves, and all sound effects.",
   "sectionBackupRestore": "BACKUP & RESTORE",

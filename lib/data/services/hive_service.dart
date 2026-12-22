@@ -196,6 +196,17 @@ class HiveService {
     await _settingsBox.put('${profileId}_sound_effects', enabled);
   }
 
+  bool isHapticFeedbackEnabled() {
+    final profileId = _getActiveProfileIdSync();
+    final val = _settingsBox.get('${profileId}_haptic_feedback');
+    return val == null ? true : val == true;
+  }
+
+  Future<void> setHapticFeedbackEnabled(bool enabled) async {
+    final profileId = _getActiveProfileIdSync();
+    await _settingsBox.put('${profileId}_haptic_feedback', enabled);
+  }
+
   String getTubeSize() {
     final profileId = _getActiveProfileIdSync();
     return _settingsBox.get('${profileId}_tube_size')?.toString() ?? 'medium';
@@ -383,6 +394,7 @@ class HiveService {
           'check_button_enabled': _settingsBox.get('${profile.id}_check_button_enabled'),
           'undo_decrements_moves': _settingsBox.get('${profile.id}_undo_decrements_moves'),
           'sound_effects': _settingsBox.get('${profile.id}_sound_effects'),
+          'haptic_feedback': _settingsBox.get('${profile.id}_haptic_feedback'),
           'tube_size': _settingsBox.get('${profile.id}_tube_size'),
           'theme_pack': _settingsBox.get('${profile.id}_theme_pack'),
           'themes_unlocked': _settingsBox.get('${profile.id}_themes_unlocked'),

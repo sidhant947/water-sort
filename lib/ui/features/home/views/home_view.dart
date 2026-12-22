@@ -208,12 +208,12 @@ class _HomeViewState extends ConsumerState<HomeView> {
                                 color: const Color(0xFF1C1C22),
                                 borderRadius: BorderRadius.circular(20),
                                 border: Border.all(
-                                  color: AppColors.accent.withOpacity(0.3),
+                                  color: AppColors.accent.withValues(alpha: 0.3),
                                   width: 1.0,
                                 ),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: AppColors.accent.withOpacity(0.1),
+                                    color: AppColors.accent.withValues(alpha: 0.1),
                                     blurRadius: 8,
                                   ),
                                 ],
@@ -332,15 +332,15 @@ class _HomeViewState extends ConsumerState<HomeView> {
                           vertical: 10,
                         ),
                         decoration: BoxDecoration(
-                          color: AppColors.accent.withOpacity(0.06),
+                          color: AppColors.accent.withValues(alpha: 0.06),
                           borderRadius: BorderRadius.circular(30),
                           border: Border.all(
-                            color: AppColors.accent.withOpacity(0.4),
+                            color: AppColors.accent.withValues(alpha: 0.4),
                             width: 1.2,
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: AppColors.accent.withOpacity(0.05),
+                              color: AppColors.accent.withValues(alpha: 0.05),
                               blurRadius: 10,
                               spreadRadius: 1,
                             ),
@@ -699,12 +699,12 @@ class _HomeViewState extends ConsumerState<HomeView> {
                                   ),
                                   decoration: BoxDecoration(
                                     color: isActive
-                                        ? AppColors.accent.withOpacity(0.08)
+                                        ? AppColors.accent.withValues(alpha: 0.08)
                                         : const Color(0xFF1E1E24),
                                     borderRadius: BorderRadius.circular(8),
                                     border: Border.all(
                                       color: isActive
-                                          ? AppColors.accent.withOpacity(0.5)
+                                          ? AppColors.accent.withValues(alpha: 0.5)
                                           : const Color(0xFF2C2C35),
                                       width: isActive ? 1.5 : 1.0,
                                     ),
@@ -888,7 +888,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
                             padding: const EdgeInsets.all(10),
                             decoration: BoxDecoration(
                               color: isSelected
-                                  ? AppColors.accent.withOpacity(0.12)
+                                  ? AppColors.accent.withValues(alpha: 0.12)
                                   : const Color(0xFF1C1C22),
                               shape: BoxShape.circle,
                               border: Border.all(
@@ -1023,7 +1023,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
                             padding: const EdgeInsets.all(10),
                             decoration: BoxDecoration(
                               color: isSelected
-                                  ? AppColors.accent.withOpacity(0.12)
+                                  ? AppColors.accent.withValues(alpha: 0.12)
                                   : const Color(0xFF1C1C22),
                               shape: BoxShape.circle,
                               border: Border.all(

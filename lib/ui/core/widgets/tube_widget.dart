@@ -83,7 +83,7 @@ class _TubeWidgetState extends State<TubeWidget> with SingleTickerProviderStateM
               height: widget.height,
               width: widget.width,
               decoration: BoxDecoration(
-                color: const Color(0xFF16161C).withOpacity(0.85),
+                color: const Color(0xFF16161C).withValues(alpha: 0.85),
                 borderRadius: BorderRadius.vertical(
                   bottom: Radius.circular(bottomRadius),
                   top: Radius.circular(topRadius),
@@ -95,13 +95,13 @@ class _TubeWidgetState extends State<TubeWidget> with SingleTickerProviderStateM
                 boxShadow: [
                   if (widget.isSelected)
                     BoxShadow(
-                      color: accentColor.withOpacity(0.5 * pulseScale),
+                      color: accentColor.withValues(alpha: 0.5 * pulseScale),
                       blurRadius: 18 * pulseScale,
                       spreadRadius: 1.8 * pulseScale,
                     )
                   else
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.4),
+                      color: Colors.black.withValues(alpha: 0.4),
                       blurRadius: 10,
                       offset: const Offset(0, 5),
                     ),
@@ -199,9 +199,9 @@ class _TubeWidgetState extends State<TubeWidget> with SingleTickerProviderStateM
                                   begin: Alignment.centerLeft,
                                   end: Alignment.centerRight,
                                   colors: [
-                                    Colors.white.withOpacity(0.25),
-                                    Colors.white.withOpacity(0.05),
-                                    Colors.white.withOpacity(0),
+                                    Colors.white.withValues(alpha: 0.25),
+                                    Colors.white.withValues(alpha: 0.05),
+                                    Colors.white.withValues(alpha: 0),
                                   ],
                                   stops: const [0.0, 0.6, 1.0],
                                 ),
@@ -218,7 +218,7 @@ class _TubeWidgetState extends State<TubeWidget> with SingleTickerProviderStateM
                             child: Container(
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(10),
-                                color: Colors.white.withOpacity(0.1),
+                                color: Colors.white.withValues(alpha: 0.1),
                               ),
                             ),
                           ),
@@ -304,8 +304,8 @@ class _LiquidPainter extends CustomPainter {
 
       path.close();
 
-      final Color highlightColor = Color.alphaBlend(Colors.white.withOpacity(0.18), color);
-      final Color shadowColor = Color.alphaBlend(Colors.black.withOpacity(0.15), color);
+      final Color highlightColor = Color.alphaBlend(Colors.white.withValues(alpha: 0.18), color);
+      final Color shadowColor = Color.alphaBlend(Colors.black.withValues(alpha: 0.15), color);
       
       final paint = Paint()
         ..shader = LinearGradient(
@@ -345,7 +345,7 @@ class _BubblePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = Colors.white.withOpacity(0.35)
+      ..color = Colors.white.withValues(alpha: 0.35)
       ..style = PaintingStyle.fill;
 
     final double speedMultiplier = isFast ? 2.0 : 1.0;

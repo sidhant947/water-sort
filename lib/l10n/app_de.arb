@@ -145,6 +145,8 @@
   "sectionAudioAnimations": "AUDIO & ANIMATIONEN",
   "settingSoundEffectsTitle": "Soundeffekte",
   "settingSoundEffectsDesc": "Geräusche beim Umfüllen von Flüssigkeiten, Töne beim Fertigstellen von Röhrchen und Siegesfanfaren.",
+  "settingHapticFeedbackTitle": "Haptisches Feedback",
+  "settingHapticFeedbackDesc": "Dezente Vibrationen beim Tippen, Umfüllen und Abschließen eines Levels.",
   "settingTurnOffAnimationsTitle": "Animationen ausschalten",
   "settingTurnOffAnimationsDesc": "Sofortiges Gameplay. Deaktiviert Gießphysik, Wellen, Effekte und alle Soundeffekte.",
   "sectionBackupRestore": "SICHERUNG & WIEDERHERSTELLUNG",

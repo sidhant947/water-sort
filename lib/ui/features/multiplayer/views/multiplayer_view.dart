@@ -286,7 +286,7 @@ class _MultiplayerViewState extends State<MultiplayerView> {
                         hintText: l10n.enterCodeHint(code),
                         hintStyle: TextStyle(
                           fontFamily: 'BebasNeue',
-                          color: AppColors.subtext.withOpacity(0.5),
+                          color: AppColors.subtext.withValues(alpha: 0.5),
                           fontSize: 15,
                           letterSpacing: 1.0,
                         ),

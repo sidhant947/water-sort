@@ -34,7 +34,7 @@ class _TangibleButtonState extends State<TangibleButton> {
     // Asymmetric, semi-transparent background color (off-black)
     final buttonBg = isActive
         ? themeColor
-        : const Color(0xFF18181E).withOpacity(0.85);
+        : const Color(0xFF18181E).withValues(alpha: 0.85);
 
     final textColor = isActive
         ? const Color(0xFF121212) // Black text when active/hovered
@@ -84,7 +84,7 @@ class _TangibleButtonState extends State<TangibleButton> {
                   spreadRadius: -0.5,
                 ),
               BoxShadow(
-                color: Colors.black.withOpacity(0.3),
+                color: Colors.black.withValues(alpha: 0.3),
                 offset: const Offset(0, 4),
                 blurRadius: 6,
               ),

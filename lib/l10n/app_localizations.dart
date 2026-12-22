@@ -683,6 +683,18 @@ abstract class AppLocalizations {
   /// **'Liquid pouring sounds, tube completion chimes, and victory fanfare.'**
   String get settingSoundEffectsDesc;
 
+  /// No description provided for @settingHapticFeedbackTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Haptic Feedback'**
+  String get settingHapticFeedbackTitle;
+
+  /// No description provided for @settingHapticFeedbackDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtle vibrations on taps, pours, and level completion.'**
+  String get settingHapticFeedbackDesc;
+
   /// No description provided for @settingTurnOffAnimationsTitle.
   ///
   /// In en, this message translates to:

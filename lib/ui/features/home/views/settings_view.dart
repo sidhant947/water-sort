@@ -246,7 +246,9 @@ class SettingsView extends ConsumerWidget {
                   GestureDetector(
                     behavior: HitTestBehavior.opaque,
                     onTap: () {
-                      HapticFeedback.lightImpact();
+                      if (state.isHapticFeedbackEnabled) {
+                        HapticFeedback.lightImpact();
+                      }
                       Navigator.pop(context);
                     },
                     child: ConstrainedBox(
@@ -301,6 +303,7 @@ class SettingsView extends ConsumerWidget {
                         title: l10n.settingTimerTitle,
                         description: l10n.settingTimerDesc,
                         value: state.isTimerEnabled,
+                        isHapticEnabled: state.isHapticFeedbackEnabled,
                         onTap: () => ref
                             .read(homeViewModelProvider.notifier)
                             .toggleTimer(),
@@ -311,6 +314,7 @@ class SettingsView extends ConsumerWidget {
                         title: l10n.settingHintHelperTitle,
                         description: l10n.settingHintHelperDesc,
                         value: state.isHintHelperEnabled,
+                        isHapticEnabled: state.isHapticFeedbackEnabled,
                         onTap: () => ref
                             .read(homeViewModelProvider.notifier)
                             .toggleHintHelper(),
@@ -322,6 +326,7 @@ class SettingsView extends ConsumerWidget {
                           title: l10n.settingCheckButtonTitle,
                           description: l10n.settingCheckButtonDesc,
                           value: state.isCheckButtonEnabled,
+                          isHapticEnabled: state.isHapticFeedbackEnabled,
                           onTap: () => ref
                               .read(homeViewModelProvider.notifier)
                               .toggleCheckButton(),
@@ -333,6 +338,7 @@ class SettingsView extends ConsumerWidget {
                         title: l10n.settingSuperHardTitle,
                         description: l10n.settingSuperHardDesc,
                         value: state.isSuperHardModeEnabled,
+                        isHapticEnabled: state.isHapticFeedbackEnabled,
                         onTap: () => ref
                             .read(homeViewModelProvider.notifier)
                             .toggleSuperHardMode(),
@@ -343,6 +349,7 @@ class SettingsView extends ConsumerWidget {
                         title: l10n.settingDecrementMovesTitle,
                         description: l10n.settingDecrementMovesDesc,
                         value: state.isUndoDecrementsMovesEnabled,
+                        isHapticEnabled: state.isHapticFeedbackEnabled,
                         onTap: () => ref
                             .read(homeViewModelProvider.notifier)
                             .toggleUndoDecrementsMoves(),
@@ -360,9 +367,21 @@ class SettingsView extends ConsumerWidget {
                         description: l10n.settingSoundEffectsDesc,
                         value: state.isSoundEffectsEnabled,
                         isEnabled: !state.isInstantPouringEnabled,
+                        isHapticEnabled: state.isHapticFeedbackEnabled,
                         onTap: () => ref
                             .read(homeViewModelProvider.notifier)
                             .toggleSoundEffects(),
+                      ),
+                      _buildDivider(),
+                      _buildSettingRow(
+                        icon: Icons.vibration_rounded,
+                        title: l10n.settingHapticFeedbackTitle,
+                        description: l10n.settingHapticFeedbackDesc,
+                        value: state.isHapticFeedbackEnabled,
+                        isHapticEnabled: !state.isHapticFeedbackEnabled,
+                        onTap: () => ref
+                            .read(homeViewModelProvider.notifier)
+                            .toggleHapticFeedback(),
                       ),
                       _buildDivider(),
                       _buildSettingRow(
@@ -370,6 +389,7 @@ class SettingsView extends ConsumerWidget {
                         title: l10n.settingTurnOffAnimationsTitle,
                         description: l10n.settingTurnOffAnimationsDesc,
                         value: state.isInstantPouringEnabled,
+                        isHapticEnabled: state.isHapticFeedbackEnabled,
                         onTap: () => ref
                             .read(homeViewModelProvider.notifier)
                             .toggleInstantPouring(),
@@ -380,6 +400,7 @@ class SettingsView extends ConsumerWidget {
                         title: l10n.holidayModeTitle,
                         description: l10n.holidayModeDesc,
                         value: state.isHolidayModeEnabled,
+                        isHapticEnabled: state.isHapticFeedbackEnabled,
                         onTap: () => ref
                             .read(homeViewModelProvider.notifier)
                             .toggleHolidayMode(),
@@ -469,7 +490,9 @@ class SettingsView extends ConsumerWidget {
                         icon: Icons.tag_rounded,
                         title: l10n.followMastodon,
                         onTap: () {
-                          HapticFeedback.lightImpact();
+                          if (state.isHapticFeedbackEnabled) {
+                            HapticFeedback.lightImpact();
+                          }
                           _launchExternalUrl(
                             'https://mastodon.social/@sidhant947',
                           );
@@ -554,6 +577,7 @@ class SettingsView extends ConsumerWidget {
     required bool value,
     required VoidCallback onTap,
     bool isEnabled = true,
+    bool isHapticEnabled = true,
   }) {
     return _buildRow(
       icon: icon,
@@ -562,14 +586,18 @@ class SettingsView extends ConsumerWidget {
       isActive: value && isEnabled,
       isEnabled: isEnabled,
       onTap: () {
-        HapticFeedback.selectionClick();
+        if (isHapticEnabled) {
+          HapticFeedback.selectionClick();
+        }
         onTap();
       },
       trailing: _PremiumSwitch(
         value: value && isEnabled,
         onTap: isEnabled
             ? () {
-                HapticFeedback.selectionClick();
+                if (isHapticEnabled) {
+                  HapticFeedback.selectionClick();
+                }
                 onTap();
               }
             : () {},
@@ -750,7 +778,11 @@ class SettingsView extends ConsumerWidget {
                       return InkWell(
                         borderRadius: BorderRadius.circular(12),
                         onTap: () {
-                          HapticFeedback.selectionClick();
+                          if (ref
+                              .read(homeViewModelProvider)
+                              .isHapticFeedbackEnabled) {
+                            HapticFeedback.selectionClick();
+                          }
                           Navigator.pop(sheetContext);
                           ref
                               .read(homeViewModelProvider.notifier)

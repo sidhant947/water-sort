@@ -190,6 +190,12 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
     return ((30 + (colorCount * 15)) * 1.5).round();
   }
 
+  void _haptic(Future<void> Function() fn) {
+    if (_progressRepository.isHapticFeedbackEnabled()) {
+      fn();
+    }
+  }
+
   void _startTimer(int seconds) {
     _timer?.cancel();
     state = state.copyWith(timeLeft: () => seconds, isTimeOut: false);
@@ -205,7 +211,7 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
           timeLeft: () => 0,
           isTimeOut: true,
         );
-        HapticFeedback.heavyImpact();
+        _haptic(HapticFeedback.heavyImpact);
       } else {
         state = state.copyWith(timeLeft: () => newTime);
       }
@@ -447,18 +453,30 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
         }
       } else {
         if (colorCount == null) {
-          if (difficulty == 'Easy') finalColorCount = 3;
-          else if (difficulty == 'Medium') finalColorCount = 6;
-          else if (difficulty == 'Hard') finalColorCount = 9;
-          else if (difficulty == 'Super Hard') finalColorCount = 12;
-          else if (difficulty == 'Super Duper Hard') finalColorCount = 16;
+          if (difficulty == 'Easy') {
+            finalColorCount = 3;
+          } else if (difficulty == 'Medium') {
+            finalColorCount = 6;
+          } else if (difficulty == 'Hard') {
+            finalColorCount = 9;
+          } else if (difficulty == 'Super Hard') {
+            finalColorCount = 12;
+          } else if (difficulty == 'Super Duper Hard') {
+            finalColorCount = 16;
+          }
         }
         if (capacity == null) {
-          if (difficulty == 'Easy') finalCapacity = 4;
-          else if (difficulty == 'Medium') finalCapacity = 4;
-          else if (difficulty == 'Hard') finalCapacity = 5;
-          else if (difficulty == 'Super Hard') finalCapacity = 5;
-          else if (difficulty == 'Super Duper Hard') finalCapacity = 6;
+          if (difficulty == 'Easy') {
+            finalCapacity = 4;
+          } else if (difficulty == 'Medium') {
+            finalCapacity = 4;
+          } else if (difficulty == 'Hard') {
+            finalCapacity = 5;
+          } else if (difficulty == 'Super Hard') {
+            finalCapacity = 5;
+          } else if (difficulty == 'Super Duper Hard') {
+            finalCapacity = 6;
+          }
         }
       }
 
@@ -515,12 +533,12 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
 
     if (state.selectedTubeIndex == null) {
       if (!state.level!.tubes[index].isEmpty) {
-        HapticFeedback.lightImpact();
+        _haptic(HapticFeedback.lightImpact);
         state = state.copyWith(selectedTubeIndex: () => index);
       }
     } else {
       if (state.selectedTubeIndex == index) {
-        HapticFeedback.lightImpact();
+        _haptic(HapticFeedback.lightImpact);
         state = state.copyWith(selectedTubeIndex: () => null);
       } else {
         if (isValidPour(state.selectedTubeIndex!, index)) {
@@ -528,10 +546,10 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
         } else {
           // If tap on another non-empty tube and we can't pour there, select that one instead
           if (!state.level!.tubes[index].isEmpty) {
-            HapticFeedback.lightImpact();
+            _haptic(HapticFeedback.lightImpact);
             state = state.copyWith(selectedTubeIndex: () => index);
           } else {
-            HapticFeedback.lightImpact();
+            _haptic(HapticFeedback.lightImpact);
             state = state.copyWith(selectedTubeIndex: () => null);
           }
         }
@@ -541,7 +559,7 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
 
   Future<void> _pourWater(int fromIndex, int toIndex) async {
     if (state.level == null) return;
-    HapticFeedback.mediumImpact();
+    _haptic(HapticFeedback.mediumImpact);
     state = state.copyWith(
       pouringFromIndex: () => fromIndex,
       pouringToIndex: () => toIndex,
@@ -600,7 +618,7 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
 
       if (isComplete) {
         _timer?.cancel();
-        HapticFeedback.heavyImpact();
+        _haptic(HapticFeedback.heavyImpact);
       }
 
       if (_cachedSolution != null && _cachedSolution!.isNotEmpty) {
@@ -665,7 +683,7 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
 
       _solveGeneration++;
       _cachedSolution = null;
-      HapticFeedback.lightImpact();
+      _haptic(HapticFeedback.lightImpact);
 
       final snapshot = state.moveHistory.last;
       final newHistory = List<MoveSnapshot>.from(state.moveHistory)..removeLast();
@@ -702,13 +720,13 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
       'timeLeft': state.timeLeft,
       'optimalMoves': level.optimalMoves,
       'tubes': level.tubes.map((t) => {
-        'colors': t.colors.map((c) => c.value).toList(),
+        'colors': t.colors.map((c) => c.toARGB32()).toList(),
         'capacity': t.capacity,
       }).toList(),
       'moveHistory': state.moveHistory.map((s) => {
         'moveCount': s.moveCount,
         'tubes': s.tubes.map((t) => {
-          'colors': t.colors.map((c) => c.value).toList(),
+          'colors': t.colors.map((c) => c.toARGB32()).toList(),
           'capacity': t.capacity,
         }).toList(),
       }).toList(),
@@ -741,7 +759,7 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
       if (currentGen != _solveGeneration) return false;
 
       if (_cachedSolution != null && _cachedSolution!.isNotEmpty) {
-        HapticFeedback.lightImpact();
+        _haptic(HapticFeedback.lightImpact);
         final nextMove = _cachedSolution!.first;
         state = state.copyWith(
           isSolving: false,
