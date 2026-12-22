@@ -17,6 +17,9 @@ class MoveSnapshot {
   final int moveCount;
 }
 
+final Expando<Map<String, dynamic>> _snapshotJsonCache =
+    Expando<Map<String, dynamic>>();
+
 @immutable
 class GameViewModelState {
   const GameViewModelState({
@@ -723,12 +726,19 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
         'colors': t.colors.map((c) => c.toARGB32()).toList(),
         'capacity': t.capacity,
       }).toList(),
-      'moveHistory': state.moveHistory.map((s) => {
-        'moveCount': s.moveCount,
-        'tubes': s.tubes.map((t) => {
-          'colors': t.colors.map((c) => c.toARGB32()).toList(),
-          'capacity': t.capacity,
-        }).toList(),
+      'moveHistory': state.moveHistory.map((s) {
+        var cached = _snapshotJsonCache[s];
+        if (cached == null) {
+          cached = {
+            'moveCount': s.moveCount,
+            'tubes': s.tubes.map((t) => {
+              'colors': t.colors.map((c) => c.toARGB32()).toList(),
+              'capacity': t.capacity,
+            }).toList(),
+          };
+          _snapshotJsonCache[s] = cached;
+        }
+        return cached;
       }).toList(),
     };
     _progressRepository.saveActiveLevelState(stateMap);

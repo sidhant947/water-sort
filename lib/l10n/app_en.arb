@@ -22,7 +22,7 @@
   "tubeCapacity": "TUBE CAPACITY",
   "playPuzzle": "PLAY PUZZLE",
   "selectProfileTitle": "SELECT PROFILE",
-  "createNewProfile": "+ CREATE NEW PROFILE",
+  "createNewProfile": "New Profile",
   "createProfileTitle": "CREATE PROFILE",
   "enterProfileName": "Enter profile name",
   "selectAvatarEmoji": "SELECT AVATAR EMOJI",

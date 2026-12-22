@@ -170,13 +170,13 @@ class _GameViewState extends ConsumerState<GameView> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF1E1E24).withValues(alpha: 0.8),
-                  borderRadius: BorderRadius.circular(24),
-                  border: Border.all(
-                    color: const Color(0xFF2E2E3A),
-                    width: 1.2,
-                  ),
+                  color: Theme.of(context)
+                      .colorScheme
+                      .surfaceContainerHigh
+                      .withValues(alpha: 0.9),
+                  borderRadius: BorderRadius.circular(999),
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -189,14 +189,14 @@ class _GameViewState extends ConsumerState<GameView> {
                           minWidth: kMinInteractiveDimension,
                           minHeight: kMinInteractiveDimension,
                         ),
-                        child: const Center(
+                        child: Center(
                           widthFactor: 1.0,
                           child: Padding(
-                            padding: EdgeInsets.fromLTRB(18, 12, 14, 12),
+                            padding: const EdgeInsets.fromLTRB(16, 12, 14, 12),
                             child: Icon(
-                              Icons.arrow_back_ios_new_rounded,
-                              size: 18,
-                              color: Colors.white,
+                              Icons.arrow_back_rounded,
+                              size: 20,
+                              color: Theme.of(context).colorScheme.onSurface,
                             ),
                           ),
                         ),
@@ -215,14 +215,14 @@ class _GameViewState extends ConsumerState<GameView> {
                           minWidth: kMinInteractiveDimension,
                           minHeight: kMinInteractiveDimension,
                         ),
-                        child: const Center(
+                        child: Center(
                           widthFactor: 1.0,
                           child: Padding(
-                            padding: EdgeInsets.fromLTRB(14, 12, 18, 12),
+                            padding: const EdgeInsets.fromLTRB(14, 12, 16, 12),
                             child: Icon(
                               Icons.refresh_rounded,
                               size: 20,
-                              color: Colors.white,
+                              color: Theme.of(context).colorScheme.onSurface,
                             ),
                           ),
                         ),
@@ -271,17 +271,16 @@ class _GameViewState extends ConsumerState<GameView> {
 
   Widget _buildBottomBar(GameViewModelState state) {
     final l10n = AppLocalizations.of(context)!;
+    final scheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
         decoration: BoxDecoration(
-          color: const Color(0xFF1E1E24).withValues(alpha: 0.8),
-          borderRadius: BorderRadius.circular(24),
-          border: Border.all(
-            color: const Color(0xFF2E2E3A),
-            width: 1.2,
-          ),
+          color: scheme.surfaceContainerHigh.withValues(alpha: 0.9),
+          borderRadius: BorderRadius.circular(999),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -301,36 +300,33 @@ class _GameViewState extends ConsumerState<GameView> {
                 child: Center(
                   widthFactor: 1.0,
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 14, 16, 14),
+                    padding: const EdgeInsets.fromLTRB(18, 14, 16, 14),
                     child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.undo_rounded,
-                      size: 18,
-                      color: state.canUndo
-                          ? AppColors.accent
-                          : AppColors.subtext.withValues(alpha: 0.35),
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.undo_rounded,
+                          size: 18,
+                          color: state.canUndo
+                              ? scheme.primary
+                              : scheme.onSurfaceVariant.withValues(alpha: 0.38),
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          l10n.undo,
+                          style: textTheme.labelLarge?.copyWith(
+                            color: state.canUndo
+                                ? scheme.primary
+                                : scheme.onSurfaceVariant
+                                    .withValues(alpha: 0.38),
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: 6),
-                    Text(
-                      l10n.undo,
-                      style: TextStyle(
-                        fontFamily: 'BebasNeue',
-                        fontSize: 15,
-                        fontWeight: FontWeight.w900,
-                        color: state.canUndo
-                            ? AppColors.accent
-                            : AppColors.subtext.withValues(alpha: 0.35),
-                        letterSpacing: 0.8,
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ),
-          ),
-        ),
             Padding(
               padding: EdgeInsets.only(right: state.isHintHelperEnabled ? 0 : 20),
               child: Row(
@@ -338,22 +334,16 @@ class _GameViewState extends ConsumerState<GameView> {
                 children: [
                   Text(
                     l10n.moves,
-                    style: TextStyle(
-                      fontFamily: 'BebasNeue',
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.subtext,
-                      letterSpacing: 0.8,
+                    style: textTheme.labelMedium?.copyWith(
+                      color: scheme.onSurfaceVariant,
                     ),
                   ),
                   const SizedBox(width: 6),
                   Text(
                     '${state.moveCount}',
-                    style: TextStyle(
-                      fontFamily: 'BebasNeue',
-                      fontSize: 18,
-                      fontWeight: FontWeight.w900,
-                      color: AppColors.headingWhite,
+                    style: textTheme.titleMedium?.copyWith(
+                      color: scheme.onSurface,
+                      fontWeight: FontWeight.w800,
                     ),
                   ),
                 ],
@@ -368,19 +358,13 @@ class _GameViewState extends ConsumerState<GameView> {
                   preferBelow: false,
                   verticalOffset: 16,
                   showDuration: const Duration(seconds: 2),
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                  textStyle: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                  textStyle: textTheme.labelMedium?.copyWith(
+                    color: scheme.onSurface,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF2A2A38),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                      color: const Color(0xFF3E3E4E),
-                      width: 1,
-                    ),
+                    color: scheme.surfaceContainerHighest,
+                    borderRadius: BorderRadius.circular(14),
                   ),
                   child: GestureDetector(
                     onTap: state.isSolving
@@ -411,43 +395,39 @@ class _GameViewState extends ConsumerState<GameView> {
                       child: Center(
                         widthFactor: 1.0,
                         child: Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 14, 20, 14),
+                          padding: const EdgeInsets.fromLTRB(16, 14, 18, 14),
                           child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (state.isSolving)
-                            const SizedBox(
-                              width: 14,
-                              height: 14,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: Color(0xFF00E676),
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (state.isSolving)
+                                const SizedBox(
+                                  width: 14,
+                                  height: 14,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: Color(0xFF00E676),
+                                  ),
+                                )
+                              else
+                                const Icon(
+                                  Icons.check_circle_outline_rounded,
+                                  size: 18,
+                                  color: Color(0xFF00E676),
+                                ),
+                              const SizedBox(width: 6),
+                              Text(
+                                l10n.check,
+                                style: textTheme.labelLarge?.copyWith(
+                                  color: const Color(0xFF00E676),
+                                ),
                               ),
-                            )
-                          else
-                            const Icon(
-                              Icons.check_circle_outline_rounded,
-                              size: 18,
-                              color: Color(0xFF00E676),
-                            ),
-                          const SizedBox(width: 6),
-                          Text(
-                            l10n.check,
-                            style: const TextStyle(
-                              fontFamily: 'BebasNeue',
-                              fontSize: 15,
-                              fontWeight: FontWeight.w900,
-                              color: Color(0xFF00E676),
-                              letterSpacing: 0.8,
-                            ),
+                            ],
                           ),
-                        ],
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ),
-            )
+                )
               else
                 GestureDetector(
                   onTap: state.isSolving
@@ -478,42 +458,38 @@ class _GameViewState extends ConsumerState<GameView> {
                     child: Center(
                       widthFactor: 1.0,
                       child: Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 14, 20, 14),
+                        padding: const EdgeInsets.fromLTRB(16, 14, 18, 14),
                         child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (state.isSolving)
-                          const SizedBox(
-                            width: 14,
-                            height: 14,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: Color(0xFFFFB300),
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (state.isSolving)
+                              const SizedBox(
+                                width: 14,
+                                height: 14,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Color(0xFFFFB300),
+                                ),
+                              )
+                            else
+                              const Icon(
+                                Icons.lightbulb_rounded,
+                                size: 18,
+                                color: Color(0xFFFFB300),
+                              ),
+                            const SizedBox(width: 6),
+                            Text(
+                              l10n.hint,
+                              style: textTheme.labelLarge?.copyWith(
+                                color: const Color(0xFFFFB300),
+                              ),
                             ),
-                          )
-                        else
-                          const Icon(
-                            Icons.lightbulb_rounded,
-                            size: 18,
-                            color: Color(0xFFFFB300),
-                          ),
-                        const SizedBox(width: 6),
-                        Text(
-                          l10n.hint,
-                          style: const TextStyle(
-                            fontFamily: 'BebasNeue',
-                            fontSize: 15,
-                            fontWeight: FontWeight.w900,
-                            color: Color(0xFFFFB300),
-                            letterSpacing: 0.8,
-                          ),
+                          ],
                         ),
-                      ],
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ),
           ],
         ),
       ),
@@ -533,16 +509,13 @@ class _GameViewState extends ConsumerState<GameView> {
     final state = ref.read(gameViewModelProvider);
     final l10n = AppLocalizations.of(context)!;
 
+    final scheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+
     showDialog(
       context: context,
       barrierDismissible: false,
       builder: (_) => Dialog(
-        backgroundColor: const Color(0xFF181818),
-        elevation: 0,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-          side: const BorderSide(color: Color(0xFF222222), width: 1.0),
-        ),
         child: Padding(
           padding: const EdgeInsets.all(28),
           child: Column(
@@ -558,8 +531,8 @@ class _GameViewState extends ConsumerState<GameView> {
                     child: Icon(
                       Icons.star_rounded,
                       color: isFilled
-                          ? AppColors.accent
-                          : const Color(0xFF333333),
+                          ? scheme.primary
+                          : scheme.surfaceContainerHighest,
                       size: index == 1 ? 54 : 44,
                     ),
                   );
@@ -568,13 +541,7 @@ class _GameViewState extends ConsumerState<GameView> {
               const SizedBox(height: 20),
               Text(
                 l10n.levelComplete,
-                style: TextStyle(
-                  fontFamily: 'BebasNeue',
-                  fontSize: 28,
-                  fontWeight: FontWeight.w900,
-                  color: AppColors.headingWhite,
-                  letterSpacing: 1.0,
-                ),
+                style: textTheme.headlineMedium,
               ),
               const SizedBox(height: 8),
               Text(
@@ -582,12 +549,8 @@ class _GameViewState extends ConsumerState<GameView> {
                     ? l10n.levelCompleteRandomDesc(state.randomDifficulty ?? '', state.moveCount)
                     : l10n.levelCompleteDesc(widget.levelNumber, state.moveCount),
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontFamily: 'BebasNeue',
-                  fontSize: 16,
-                  fontWeight: FontWeight.w500,
-                  color: AppColors.subtext,
-                  height: 1.2,
+                style: textTheme.bodyLarge?.copyWith(
+                  color: scheme.onSurfaceVariant,
                 ),
               ),
               const SizedBox(height: 28),
@@ -664,16 +627,13 @@ class _GameViewState extends ConsumerState<GameView> {
   void _showTimeOutDialog() {
     final l10n = AppLocalizations.of(context)!;
 
+    final scheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+
     showDialog(
       context: context,
       barrierDismissible: false,
       builder: (_) => Dialog(
-        backgroundColor: const Color(0xFF181818),
-        elevation: 0,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-          side: const BorderSide(color: Color(0xFF222222), width: 1.0),
-        ),
         child: Padding(
           padding: const EdgeInsets.all(28),
           child: Column(
@@ -682,40 +642,26 @@ class _GameViewState extends ConsumerState<GameView> {
               Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  color: Colors.red.withValues(alpha: 0.08),
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: Colors.red.withValues(alpha: 0.3),
-                    width: 1.0,
-                  ),
+                  color: scheme.errorContainer,
+                  borderRadius: BorderRadius.circular(22),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.timer_off_rounded,
-                  color: Colors.red,
-                  size: 56,
+                  color: scheme.onErrorContainer,
+                  size: 48,
                 ),
               ),
               const SizedBox(height: 20),
               Text(
                 l10n.timesUp,
-                style: TextStyle(
-                  fontFamily: 'BebasNeue',
-                  fontSize: 28,
-                  fontWeight: FontWeight.w900,
-                  color: AppColors.headingWhite,
-                  letterSpacing: 1.0,
-                ),
+                style: textTheme.headlineMedium,
               ),
               const SizedBox(height: 8),
               Text(
                 l10n.timesUpDesc,
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontFamily: 'BebasNeue',
-                  fontSize: 16,
-                  fontWeight: FontWeight.w500,
-                  color: AppColors.subtext,
-                  height: 1.2,
+                style: textTheme.bodyLarge?.copyWith(
+                  color: scheme.onSurfaceVariant,
                 ),
               ),
               const SizedBox(height: 28),
@@ -751,17 +697,13 @@ class _GameViewState extends ConsumerState<GameView> {
 
   void _showRestartConfirmationDialog() {
     final l10n = AppLocalizations.of(context)!;
+    final scheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
 
     showDialog(
       context: context,
       barrierDismissible: true,
       builder: (_) => Dialog(
-        backgroundColor: const Color(0xFF181818),
-        elevation: 0,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-          side: const BorderSide(color: Color(0xFF222222), width: 1.0),
-        ),
         child: Padding(
           padding: const EdgeInsets.all(28),
           child: Column(
@@ -770,40 +712,26 @@ class _GameViewState extends ConsumerState<GameView> {
               Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  color: Colors.red.withValues(alpha: 0.08),
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: Colors.red.withValues(alpha: 0.3),
-                    width: 1.0,
-                  ),
+                  color: scheme.errorContainer,
+                  borderRadius: BorderRadius.circular(22),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.refresh_rounded,
-                  color: Colors.red,
-                  size: 56,
+                  color: scheme.onErrorContainer,
+                  size: 48,
                 ),
               ),
               const SizedBox(height: 20),
               Text(
                 l10n.restartLevel,
-                style: TextStyle(
-                  fontFamily: 'BebasNeue',
-                  fontSize: 28,
-                  fontWeight: FontWeight.w900,
-                  color: AppColors.headingWhite,
-                  letterSpacing: 1.0,
-                ),
+                style: textTheme.headlineMedium,
               ),
               const SizedBox(height: 8),
               Text(
                 l10n.restartLevelDesc,
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontFamily: 'BebasNeue',
-                  fontSize: 16,
-                  fontWeight: FontWeight.w500,
-                  color: AppColors.subtext,
-                  height: 1.2,
+                style: textTheme.bodyLarge?.copyWith(
+                  color: scheme.onSurfaceVariant,
                 ),
               ),
               const SizedBox(height: 28),
@@ -877,6 +805,8 @@ class _HudTimerPillState extends ConsumerState<_HudTimerPill> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final scheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
     final (timeLeft, isRandomMode) = ref.watch(
       gameViewModelProvider.select((s) => (s.timeLeft, s.isRandomMode)),
     );
@@ -889,26 +819,24 @@ class _HudTimerPillState extends ConsumerState<_HudTimerPill> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Container(
-                  padding: const EdgeInsets.all(4),
+                  padding: const EdgeInsets.all(5),
                   decoration: BoxDecoration(
-                    color: (timeLeft <= 15 ? Colors.redAccent : AppColors.accent)
-                        .withValues(alpha: 0.1),
+                    color: (timeLeft <= 15 ? scheme.error : scheme.primary)
+                        .withValues(alpha: 0.16),
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
                     Icons.timer_rounded,
                     size: 14,
-                    color: timeLeft <= 15 ? Colors.redAccent : AppColors.accent,
+                    color: timeLeft <= 15 ? scheme.error : scheme.primary,
                   ),
                 ),
                 const SizedBox(width: 6),
                 Text(
                   _formatTime(timeLeft),
-                  style: TextStyle(
-                    fontFamily: 'BebasNeue',
-                    fontSize: 15,
-                    fontWeight: FontWeight.w900,
-                    color: timeLeft <= 15 ? Colors.redAccent : AppColors.headingWhite,
+                  style: textTheme.titleMedium?.copyWith(
+                    color: timeLeft <= 15 ? scheme.error : scheme.onSurface,
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
               ],
@@ -916,16 +844,13 @@ class _HudTimerPillState extends ConsumerState<_HudTimerPill> {
           : Text(
               key: const ValueKey('level'),
               isRandomMode ? l10n.random : l10n.levelTitle(widget.levelNumber),
-              style: TextStyle(
-                fontFamily: 'BebasNeue',
-                fontSize: 16,
-                fontWeight: FontWeight.w900,
+              style: textTheme.titleMedium?.copyWith(
                 color: !isRandomMode && widget.levelNumber % 10 == 0
-                    ? Colors.redAccent
+                    ? scheme.error
                     : !isRandomMode && widget.levelNumber % 5 == 0
                         ? Colors.amber
-                        : AppColors.headingWhite,
-                letterSpacing: 0.8,
+                        : scheme.onSurface,
+                fontWeight: FontWeight.w800,
               ),
             ),
     );

@@ -22,9 +22,7 @@ class WaterSortGame extends FlameGame with TapCallbacks, ScaleCallbacks {
 
   static final Path _unitStarPath = _buildUnitStarPath();
   static final Paint _ripplePaint = Paint()..style = PaintingStyle.stroke;
-  static final Paint _rippleGlowPaint = Paint()
-    ..style = PaintingStyle.stroke
-    ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6.0);
+  static final Paint _rippleGlowPaint = Paint()..style = PaintingStyle.stroke;
   static final Paint _particlePaint = Paint()..style = PaintingStyle.fill;
 
   static Path _buildUnitStarPath() {
@@ -608,14 +606,42 @@ class TubeComponent extends PositionComponent {
   ui.Picture? _frostPicture;
   double _frostW = 0.0;
   double _frostH = 0.0;
+  ui.Picture? _highlightPicture;
+  double _highlightW = 0.0;
+  double _highlightH = 0.0;
+
+  late final List<({double xRatio, double yRatio, double size, double speed})>
+      _bubbles = _generateBubbles(bubbleSeed);
+
+  static List<({double xRatio, double yRatio, double size, double speed})>
+      _generateBubbles(int seed) {
+    final random = math.Random(seed);
+    return List.generate(7, (_) {
+      return (
+        xRatio: random.nextDouble(),
+        yRatio: random.nextDouble(),
+        size: random.nextDouble() * 2.2 + 1.2,
+        speed: (random.nextInt(2) + 1).toDouble(),
+      );
+    });
+  }
+
+  static final Map<String, ui.Shader> _liquidShaderCache = {};
+  static final Map<String, TextPainter> _iconPainterCache = {};
+  static final Paint _liquidPaint = Paint();
+  static final Path _liquidPath = Path();
+  static final Paint _iconBgPaint = Paint()..style = PaintingStyle.fill;
+  static final Paint _bubblePaint = Paint()
+    ..color = Colors.white.withValues(alpha: 0.35)
+    ..style = PaintingStyle.fill;
+  static final Paint _arrowPaint = Paint()..style = PaintingStyle.fill;
+  static final Path _arrowPath = Path();
 
   static final Paint _tubeBgPaint = Paint()
     ..color = const Color(0xFF16161C).withValues(alpha: 0.85)
     ..style = PaintingStyle.fill;
   static final Paint _borderPaint = Paint()..style = PaintingStyle.stroke;
-  static final Paint _glowPaint = Paint()
-    ..style = PaintingStyle.stroke
-    ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5.0);
+  static final Paint _glowPaint = Paint()..style = PaintingStyle.stroke;
   static final Paint _rimPaint = Paint()
     ..color = const Color(0xFF1F1F28)
     ..style = PaintingStyle.fill;
@@ -625,6 +651,8 @@ class TubeComponent extends PositionComponent {
   void onRemove() {
     _frostPicture?.dispose();
     _frostPicture = null;
+    _highlightPicture?.dispose();
+    _highlightPicture = null;
     super.onRemove();
   }
 
@@ -782,26 +810,24 @@ class TubeComponent extends PositionComponent {
 
     if (isHintSource) {
       final pulse = math.sin(time * 6.0);
-      final arrowPaint = Paint()
-        ..color = const Color(0xFFFFB300)
-        ..style = PaintingStyle.fill;
-      final arrowPath = Path()
+      _arrowPaint.color = const Color(0xFFFFB300);
+      _arrowPath
+        ..reset()
         ..moveTo(size.x / 2, -6.0 + pulse * 2.0)
         ..lineTo(size.x / 2 - 5.5, -14.0 + pulse * 2.0)
         ..lineTo(size.x / 2 + 5.5, -14.0 + pulse * 2.0)
         ..close();
-      canvas.drawPath(arrowPath, arrowPaint);
+      canvas.drawPath(_arrowPath, _arrowPaint);
     } else if (isHintTarget) {
       final pulse = math.sin(time * 6.0);
-      final arrowPaint = Paint()
-        ..color = const Color(0xFF4CAF50)
-        ..style = PaintingStyle.fill;
-      final arrowPath = Path()
+      _arrowPaint.color = const Color(0xFF4CAF50);
+      _arrowPath
+        ..reset()
         ..moveTo(size.x / 2, -6.0 - pulse * 2.0)
         ..lineTo(size.x / 2 - 5.5, -14.0 - pulse * 2.0)
         ..lineTo(size.x / 2 + 5.5, -14.0 - pulse * 2.0)
         ..close();
-      canvas.drawPath(arrowPath, arrowPaint);
+      canvas.drawPath(_arrowPath, _arrowPaint);
     }
   }
 
@@ -861,53 +887,65 @@ class TubeComponent extends PositionComponent {
       final double leftY = topY + currentSlosh;
       final double rightY = topY - currentSlosh;
 
-      final path = Path();
-      path.moveTo(0, bottomY);
+      _liquidPath
+        ..reset()
+        ..moveTo(0, bottomY);
 
       if (i == 0) {
-        path.lineTo(size.x, bottomY);
+        _liquidPath.lineTo(size.x, bottomY);
       } else {
-        path.quadraticBezierTo(size.x / 2, bottomY + 3.5, size.x, bottomY);
+        _liquidPath.quadraticBezierTo(size.x / 2, bottomY + 3.5, size.x, bottomY);
       }
 
-      path.lineTo(size.x, rightY);
+      _liquidPath.lineTo(size.x, rightY);
 
       if (i == maxSegmentsToDraw - 1) {
         if (isInstantPouringEnabled) {
-          for (double x = size.x; x >= 0; x -= 2) {
-            final double t = x / size.x;
-            final double targetBaseY = leftY + (rightY - leftY) * t;
-            path.lineTo(x, targetBaseY);
-          }
+          _liquidPath.lineTo(0, leftY);
         } else {
           final double amplitude = isSelected ? 3.5 : 2.0;
-          for (double x = size.x; x >= 0; x -= 2) {
+          for (double x = size.x; x > 0; x -= 4) {
             final double t = x / size.x;
             final double targetBaseY = leftY + (rightY - leftY) * t;
             final double waveY = targetBaseY +
                 math.sin((x / size.x * 2.0 * math.pi) + (time * 5.0)) * amplitude +
                 math.cos((x / size.x * 4.0 * math.pi) - (time * 2.5)) * (amplitude * 0.4);
-            path.lineTo(x, waveY);
+            _liquidPath.lineTo(x, waveY);
           }
+          final double leftWaveY = leftY +
+              math.sin(time * 5.0) * amplitude +
+              math.cos(-time * 2.5) * (amplitude * 0.4);
+          _liquidPath.lineTo(0, leftWaveY);
         }
       } else {
-        path.quadraticBezierTo(size.x / 2, topY + 3.5, 0, topY);
+        _liquidPath.quadraticBezierTo(size.x / 2, topY + 3.5, 0, topY);
       }
 
-      path.close();
+      _liquidPath.close();
 
-      final Color highlightColor = Color.alphaBlend(Colors.white.withValues(alpha: 0.22), color);
-      final Color shadowColor = Color.alphaBlend(Colors.black.withValues(alpha: 0.18), color);
-
-      final paint = Paint()
-        ..shader = LinearGradient(
+      final shaderKey = '${color.toARGB32()}|${size.x.toStringAsFixed(1)}';
+      final shader = _liquidShaderCache.putIfAbsent(shaderKey, () {
+        if (_liquidShaderCache.length > 64) {
+          _liquidShaderCache.clear();
+        }
+        final Color highlightColor = Color.alphaBlend(
+          Colors.white.withValues(alpha: 0.22),
+          color,
+        );
+        final Color shadowColor = Color.alphaBlend(
+          Colors.black.withValues(alpha: 0.18),
+          color,
+        );
+        return LinearGradient(
           begin: Alignment.centerLeft,
           end: Alignment.centerRight,
           colors: [shadowColor, highlightColor, color, shadowColor],
           stops: const [0.0, 0.22, 0.65, 1.0],
-        ).createShader(Rect.fromLTRB(0, topY, size.x, bottomY));
+        ).createShader(Rect.fromLTWH(0, 0, size.x, 1));
+      });
 
-      canvas.drawPath(path, paint);
+      _liquidPaint.shader = shader;
+      canvas.drawPath(_liquidPath, _liquidPaint);
     }
   }
 
@@ -956,25 +994,34 @@ class TubeComponent extends PositionComponent {
       final isBlack = iconColor.computeLuminance() < 0.5;
 
       final maxDiameter = math.min(size.x * 0.85, segmentHeight * 0.85);
-      final bgPaint = Paint()
-        ..color = (isBlack ? Colors.black : Colors.white).withValues(alpha: 0.18)
-        ..style = PaintingStyle.fill;
-      
-      canvas.drawCircle(Offset(size.x / 2, centerY), maxDiameter / 2, bgPaint);
+      _iconBgPaint.color =
+          (isBlack ? Colors.black : Colors.white).withValues(alpha: 0.18);
+
+      canvas.drawCircle(
+        Offset(size.x / 2, centerY),
+        maxDiameter / 2,
+        _iconBgPaint,
+      );
 
       final iconSize = maxDiameter * 0.8;
-      final textPainter = TextPainter(
-        textDirection: TextDirection.ltr,
-        text: TextSpan(
-          text: String.fromCharCode(codePoint),
-          style: TextStyle(
-            fontSize: iconSize,
-            fontFamily: fontFamily,
-            color: (isBlack ? Colors.black87 : Colors.white).withValues(alpha: 0.85),
+      final painterKey = '$codePoint|${iconSize.toStringAsFixed(1)}|$isBlack';
+      final textPainter = _iconPainterCache.putIfAbsent(painterKey, () {
+        if (_iconPainterCache.length > 64) {
+          _iconPainterCache.clear();
+        }
+        return TextPainter(
+          textDirection: TextDirection.ltr,
+          text: TextSpan(
+            text: String.fromCharCode(codePoint),
+            style: TextStyle(
+              fontSize: iconSize,
+              fontFamily: fontFamily,
+              color: (isBlack ? Colors.black87 : Colors.white)
+                  .withValues(alpha: 0.85),
+            ),
           ),
-        ),
-      );
-      textPainter.layout();
+        )..layout();
+      });
       textPainter.paint(
         canvas,
         Offset(
@@ -988,12 +1035,7 @@ class TubeComponent extends PositionComponent {
   void _renderBubbles(Canvas canvas) {
     if (tube.colors.isEmpty || isInstantPouringEnabled) return;
 
-    final paint = Paint()
-      ..color = Colors.white.withValues(alpha: 0.35)
-      ..style = PaintingStyle.fill;
-
     final double speedMultiplier = isSelected ? 1.8 : 1.0;
-    final random = math.Random(bubbleSeed);
 
     double totalLiquidHeight = (tube.colors.length / tube.capacity) * (size.y - 12);
     if (isAnimatingSource) {
@@ -1004,36 +1046,48 @@ class TubeComponent extends PositionComponent {
 
     if (totalLiquidHeight <= 0.0) return;
 
-    for (int i = 0; i < 7; i++) {
-      final xRatio = random.nextDouble();
-      final yRatio = random.nextDouble();
-      final bubbleSize = random.nextDouble() * 2.2 + 1.2;
-      final speed = (random.nextInt(2) + 1).toDouble();
-
-      final x = xRatio * size.x + math.sin(time * 2.0 + i) * 1.5;
-      double y = size.y - ((yRatio + time * 0.22 * speed * speedMultiplier) % 1.0) * totalLiquidHeight;
+    for (int i = 0; i < _bubbles.length; i++) {
+      final b = _bubbles[i];
+      final x = b.xRatio * size.x + math.sin(time * 2.0 + i) * 1.5;
+      final double y = size.y -
+          ((b.yRatio + time * 0.22 * b.speed * speedMultiplier) % 1.0) *
+              totalLiquidHeight;
       if (y > size.y - totalLiquidHeight && y < size.y) {
-        canvas.drawCircle(Offset(x, y), bubbleSize, paint);
+        canvas.drawCircle(Offset(x, y), b.size, _bubblePaint);
       }
     }
   }
 
-  void _renderHighlights(Canvas canvas) {
-    final sheenPaint1 = Paint()
-      ..shader = LinearGradient(
-        begin: Alignment.centerLeft,
-        end: Alignment.centerRight,
-        colors: [
-          Colors.white.withValues(alpha: 0.3),
-          Colors.white.withValues(alpha: 0.08),
-          Colors.white.withValues(alpha: 0),
-        ],
-        stops: const [0.0, 0.5, 1.0],
-      ).createShader(Rect.fromLTWH(3.5, 4, 8, size.y - 8));
-    canvas.drawRect(Rect.fromLTWH(3.5, 4, 8, size.y - 8), sheenPaint1);
+  void _renderHighlights(Canvas outerCanvas) {
+    if (_highlightPicture == null ||
+        _highlightW != size.x ||
+        _highlightH != size.y) {
+      _highlightPicture?.dispose();
+      final recorder = ui.PictureRecorder();
+      final canvas = Canvas(recorder);
+      final sheenPaint1 = Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.centerLeft,
+          end: Alignment.centerRight,
+          colors: [
+            Colors.white.withValues(alpha: 0.3),
+            Colors.white.withValues(alpha: 0.08),
+            Colors.white.withValues(alpha: 0),
+          ],
+          stops: const [0.0, 0.5, 1.0],
+        ).createShader(Rect.fromLTWH(3.5, 4, 8, size.y - 8));
+      canvas.drawRect(Rect.fromLTWH(3.5, 4, 8, size.y - 8), sheenPaint1);
 
-    final sheenPaint2 = Paint()..color = Colors.white.withValues(alpha: 0.08);
-    canvas.drawRect(Rect.fromLTWH(size.x - 5.5, 4, 2.5, size.y - 8), sheenPaint2);
+      final sheenPaint2 = Paint()..color = Colors.white.withValues(alpha: 0.08);
+      canvas.drawRect(
+        Rect.fromLTWH(size.x - 5.5, 4, 2.5, size.y - 8),
+        sheenPaint2,
+      );
+      _highlightPicture = recorder.endRecording();
+      _highlightW = size.x;
+      _highlightH = size.y;
+    }
+    outerCanvas.drawPicture(_highlightPicture!);
   }
 
   void _renderIceFrostOverlay(Canvas outerCanvas) {

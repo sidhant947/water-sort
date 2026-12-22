@@ -2,7 +2,7 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:watersort/l10n/app_localizations.dart';
-import 'package:watersort/ui/core/theme/app_colors.dart';
+import 'package:watersort/ui/core/widgets/expressive_chrome.dart';
 import 'package:watersort/ui/core/widgets/tangible_button.dart';
 import 'package:watersort/ui/features/game/views/game_view.dart';
 
@@ -111,227 +111,209 @@ class _MultiplayerViewState extends State<MultiplayerView> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final scheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
     final code = _encodeRoom(_selectedDifficulty, _seed);
 
     return Scaffold(
-      backgroundColor: AppColors.bg,
+      backgroundColor: scheme.surface,
       body: SafeArea(
         child: Column(
           children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              child: Row(
-                children: [
-                  GestureDetector(
-                    onTap: () => Navigator.pop(context),
-                    child: Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF1C1C22),
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: const Color(0xFF222222),
-                          width: 1.0,
-                        ),
-                      ),
-                      child: const Icon(
-                        Icons.arrow_back_ios_new_rounded,
-                        size: 18,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  Text(
-                    l10n.multiplayerTitle,
-                    style: TextStyle(
-                      fontFamily: 'BebasNeue',
-                      fontSize: 28,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.headingWhite,
-                      letterSpacing: 1.0,
-                    ),
-                  ),
-                ],
-              ),
+            ExpressiveTopBar(
+              title: l10n.multiplayerTitle,
+              onBack: () => Navigator.pop(context),
             ),
             Expanded(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 12,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text(
-                      l10n.createRoom,
-                      style: TextStyle(
-                        fontFamily: 'BebasNeue',
-                        fontSize: 18,
-                        color: AppColors.accent,
-                        letterSpacing: 0.8,
+                    Container(
+                      padding: const EdgeInsets.all(20),
+                      decoration: BoxDecoration(
+                        color: scheme.surfaceContainerLow,
+                        borderRadius: BorderRadius.circular(24),
                       ),
-                    ),
-                    const SizedBox(height: 12),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: _difficulties.map((diff) {
-                        final diffValue = diff['value'] as String;
-                        final isSelected = _selectedDifficulty == diffValue;
-                        return ChoiceChip(
-                          label: Text(
-                            _difficultyLabel(context, diffValue),
-                            style: TextStyle(
-                              fontFamily: 'BebasNeue',
-                              fontSize: 14,
-                              color: isSelected ? Colors.black : Colors.white,
-                              fontWeight: FontWeight.bold,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(
+                            l10n.createRoom,
+                            style: textTheme.titleMedium?.copyWith(
+                              color: scheme.primary,
+                              fontWeight: FontWeight.w800,
                             ),
                           ),
-                          selected: isSelected,
-                          selectedColor: AppColors.accent,
-                          backgroundColor: const Color(0xFF1C1C22),
-                          side: BorderSide(
-                            color: isSelected ? AppColors.accent : const Color(0xFF333333),
-                          ),
-                          onSelected: (_) {
-                            setState(() {
-                              _selectedDifficulty = diffValue;
-                            });
-                          },
-                        );
-                      }).toList(),
-                    ),
-                    const SizedBox(height: 16),
-                    Container(
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF18181E),
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: const Color(0xFF222222)),
-                      ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  l10n.roomCode,
-                                  style: TextStyle(
-                                    fontFamily: 'BebasNeue',
-                                    fontSize: 12,
-                                    color: AppColors.subtext,
-                                    letterSpacing: 1.0,
+                          const SizedBox(height: 12),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: _difficulties.map((diff) {
+                              final diffValue = diff['value'] as String;
+                              final isSelected = _selectedDifficulty == diffValue;
+                              return ChoiceChip(
+                                showCheckmark: false,
+                                label: Text(
+                                  _difficultyLabel(context, diffValue),
+                                  style: textTheme.labelMedium?.copyWith(
+                                    color: isSelected
+                                        ? scheme.onPrimaryContainer
+                                        : scheme.onSurfaceVariant,
+                                    fontWeight: FontWeight.w700,
                                   ),
                                 ),
-                                const SizedBox(height: 4),
-                                SelectableText(
-                                  code,
-                                  style: TextStyle(
-                                    fontFamily: 'BebasNeue',
-                                    fontSize: 26,
-                                    color: AppColors.headingWhite,
-                                    letterSpacing: 2.0,
+                                selected: isSelected,
+                                selectedColor: scheme.primaryContainer,
+                                backgroundColor: scheme.surfaceContainerHigh,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(
+                                    isSelected ? 14 : 999,
                                   ),
+                                ),
+                                onSelected: (_) {
+                                  setState(() {
+                                    _selectedDifficulty = diffValue;
+                                  });
+                                },
+                              );
+                            }).toList(),
+                          ),
+                          const SizedBox(height: 16),
+                          Container(
+                            padding: const EdgeInsets.all(16),
+                            decoration: BoxDecoration(
+                              color: scheme.surfaceContainer,
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        l10n.roomCode,
+                                        style: textTheme.labelSmall?.copyWith(
+                                          color: scheme.onSurfaceVariant,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      SelectableText(
+                                        code,
+                                        style:
+                                            textTheme.headlineSmall?.copyWith(
+                                          color: scheme.onSurface,
+                                          letterSpacing: 1.5,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                ExpressiveIconButton(
+                                  icon: Icons.refresh_rounded,
+                                  onTap: _regenerateSeed,
+                                ),
+                                ExpressiveIconButton(
+                                  icon: Icons.copy_rounded,
+                                  isActive: true,
+                                  onTap: () {
+                                    Clipboard.setData(
+                                      ClipboardData(text: code),
+                                    );
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text(l10n.roomCodeCopied),
+                                        duration: const Duration(seconds: 2),
+                                      ),
+                                    );
+                                  },
                                 ),
                               ],
                             ),
                           ),
-                          IconButton(
-                            icon: const Icon(Icons.refresh_rounded, color: Colors.white70),
-                            onPressed: _regenerateSeed,
-                          ),
-                          IconButton(
-                            icon: Icon(Icons.copy_rounded, color: AppColors.accent),
-                            onPressed: () {
-                              Clipboard.setData(ClipboardData(text: code));
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(l10n.roomCodeCopied),
-                                  duration: const Duration(seconds: 2),
-                                ),
-                              );
-                            },
+                          const SizedBox(height: 16),
+                          TangibleButton(
+                            text: l10n.playThisPuzzle,
+                            icon: Icons.play_arrow_rounded,
+                            onPressed: () =>
+                                _launchGame(_selectedDifficulty, _seed),
                           ),
                         ],
                       ),
                     ),
-                    const SizedBox(height: 14),
-                    TangibleButton(
-                      text: l10n.playThisPuzzle,
-                      onPressed: () => _launchGame(_selectedDifficulty, _seed),
-                    ),
-                    const SizedBox(height: 28),
-                    Divider(color: const Color(0xFF262626)),
-                    const SizedBox(height: 20),
-                    Text(
-                      l10n.joinRoom,
-                      style: TextStyle(
-                        fontFamily: 'BebasNeue',
-                        fontSize: 18,
-                        color: AppColors.accent,
-                        letterSpacing: 0.8,
+                    const SizedBox(height: 16),
+                    Container(
+                      padding: const EdgeInsets.all(20),
+                      decoration: BoxDecoration(
+                        color: scheme.surfaceContainerLow,
+                        borderRadius: BorderRadius.circular(24),
                       ),
-                    ),
-                    const SizedBox(height: 12),
-                    TextField(
-                      controller: _codeController,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: 1.5,
-                      ),
-                      decoration: InputDecoration(
-                        hintText: l10n.enterCodeHint(code),
-                        hintStyle: TextStyle(
-                          fontFamily: 'BebasNeue',
-                          color: AppColors.subtext.withValues(alpha: 0.5),
-                          fontSize: 15,
-                          letterSpacing: 1.0,
-                        ),
-                        filled: true,
-                        fillColor: const Color(0xFF18181E),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(color: Color(0xFF222222)),
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(color: Color(0xFF222222)),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: BorderSide(color: AppColors.accent),
-                        ),
-                        suffixIcon: IconButton(
-                          icon: const Icon(Icons.paste_rounded, color: Colors.white70),
-                          onPressed: () async {
-                            final data = await Clipboard.getData(Clipboard.kTextPlain);
-                            if (data?.text != null) {
-                              _codeController.text = data!.text!.trim();
-                            }
-                          },
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-                    TangibleButton(
-                      text: l10n.joinPuzzle,
-                      isSecondary: true,
-                      onPressed: () {
-                        final decoded = _decodeRoom(_codeController.text);
-                        if (decoded == null) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(l10n.invalidRoomCode),
-                              duration: const Duration(seconds: 2),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(
+                            l10n.joinRoom,
+                            style: textTheme.titleMedium?.copyWith(
+                              color: scheme.primary,
+                              fontWeight: FontWeight.w800,
                             ),
-                          );
-                          return;
-                        }
-                        _launchGame(decoded.$1, decoded.$2);
-                      },
+                          ),
+                          const SizedBox(height: 12),
+                          TextField(
+                            controller: _codeController,
+                            style: textTheme.titleMedium?.copyWith(
+                              color: scheme.onSurface,
+                              letterSpacing: 1.2,
+                            ),
+                            decoration: InputDecoration(
+                              hintText: l10n.enterCodeHint(code),
+                              hintStyle: textTheme.bodyMedium?.copyWith(
+                                color: scheme.onSurfaceVariant
+                                    .withValues(alpha: 0.6),
+                              ),
+                              suffixIcon: IconButton(
+                                icon: Icon(
+                                  Icons.paste_rounded,
+                                  color: scheme.onSurfaceVariant,
+                                ),
+                                onPressed: () async {
+                                  final data = await Clipboard.getData(
+                                    Clipboard.kTextPlain,
+                                  );
+                                  if (data?.text != null) {
+                                    _codeController.text = data!.text!.trim();
+                                  }
+                                },
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          TangibleButton(
+                            text: l10n.joinPuzzle,
+                            isSecondary: true,
+                            onPressed: () {
+                              final decoded =
+                                  _decodeRoom(_codeController.text);
+                              if (decoded == null) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(l10n.invalidRoomCode),
+                                    duration: const Duration(seconds: 2),
+                                  ),
+                                );
+                                return;
+                              }
+                              _launchGame(decoded.$1, decoded.$2);
+                            },
+                          ),
+                        ],
+                      ),
                     ),
                   ],
                 ),

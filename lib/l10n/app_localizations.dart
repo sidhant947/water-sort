@@ -194,7 +194,7 @@ abstract class AppLocalizations {
   /// No description provided for @createNewProfile.
   ///
   /// In en, this message translates to:
-  /// **'+ CREATE NEW PROFILE'**
+  /// **'New Profile'**
   String get createNewProfile;
 
   /// No description provided for @createProfileTitle.

@@ -37,6 +37,9 @@ class WaterSortApp extends ConsumerWidget {
     final localeCode = ref.watch(
       homeViewModelProvider.select((state) => state.localeCode),
     );
+    final activeTheme = ref.watch(
+      homeViewModelProvider.select((state) => state.activeTheme),
+    );
 
     return MaterialApp(
       locale: localeCode != null ? Locale(localeCode) : null,
@@ -47,8 +50,8 @@ class WaterSortApp extends ConsumerWidget {
         GlobalCupertinoLocalizations.delegate,
       ],
       supportedLocales: AppLocalizations.supportedLocales,
-      theme: AppTheme.dark,
-      darkTheme: AppTheme.dark,
+      theme: AppTheme.forTheme(activeTheme),
+      darkTheme: AppTheme.forTheme(activeTheme),
       themeMode: ThemeMode.dark,
       home: const HomeView(),
       debugShowCheckedModeBanner: false,

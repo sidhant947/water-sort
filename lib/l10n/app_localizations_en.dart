@@ -59,7 +59,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get selectProfileTitle => 'SELECT PROFILE';
 
   @override
-  String get createNewProfile => '+ CREATE NEW PROFILE';
+  String get createNewProfile => 'New Profile';
 
   @override
   String get createProfileTitle => 'CREATE PROFILE';

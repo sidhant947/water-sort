@@ -1,19 +1,20 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:watersort/domain/models/user_profile.dart';
 import 'package:watersort/l10n/app_localizations.dart';
 import 'package:watersort/ui/core/theme/app_colors.dart';
+import 'package:watersort/ui/core/widgets/expressive_chrome.dart';
 import 'package:watersort/ui/core/widgets/snowfall_overlay.dart';
 import 'package:watersort/ui/core/widgets/tangible_button.dart';
 import 'package:watersort/ui/features/game/views/game_view.dart';
-import 'package:watersort/ui/features/how_to_play/views/how_to_play_view.dart';
-import 'package:watersort/ui/features/level_select/views/level_select_view.dart';
-import 'package:watersort/ui/providers.dart';
-import 'package:url_launcher/url_launcher.dart';
-import 'package:watersort/domain/models/user_profile.dart';
 import 'package:watersort/ui/features/home/views/customization_view.dart';
 import 'package:watersort/ui/features/home/views/settings_view.dart';
+import 'package:watersort/ui/features/how_to_play/views/how_to_play_view.dart';
+import 'package:watersort/ui/features/level_select/views/level_select_view.dart';
 import 'package:watersort/ui/features/multiplayer/views/multiplayer_view.dart';
+import 'package:watersort/ui/providers.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class HomeView extends ConsumerStatefulWidget {
   const HomeView({super.key});
@@ -23,6 +24,19 @@ class HomeView extends ConsumerStatefulWidget {
 }
 
 class _HomeViewState extends ConsumerState<HomeView> {
+  static const _avatarEmojis = [
+    '🧪',
+    '🧬',
+    '💧',
+    '🎨',
+    '🔮',
+    '🌟',
+    '🔥',
+    '🏆',
+    '👾',
+    '🚀',
+  ];
+
   @override
   void initState() {
     super.initState();
@@ -64,33 +78,33 @@ class _HomeViewState extends ConsumerState<HomeView> {
 
   void _showHolidayGreetingDialog(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final scheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+
     showDialog(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        backgroundColor: const Color(0xFF161822),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-          side: BorderSide(
-            color: const Color(0xFFFFD166).withValues(alpha: 0.45),
-            width: 1.2,
-          ),
-        ),
         title: Row(
           children: [
-            const Icon(
-              Icons.ac_unit_rounded,
-              color: Color(0xFFFFD166),
-              size: 22,
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: const Color(0xFFFFD166).withValues(alpha: 0.16),
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: const Icon(
+                Icons.ac_unit_rounded,
+                color: Color(0xFFFFD166),
+                size: 22,
+              ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: 12),
             Expanded(
               child: Text(
                 l10n.holidayDialogTitle,
-                style: TextStyle(
-                  fontFamily: 'BebasNeue',
-                  fontSize: 24,
-                  color: AppColors.headingWhite,
-                  letterSpacing: 1.0,
+                style: textTheme.headlineSmall?.copyWith(
+                  color: scheme.onSurface,
                 ),
               ),
             ),
@@ -98,32 +112,19 @@ class _HomeViewState extends ConsumerState<HomeView> {
         ),
         content: Text(
           l10n.holidayDialogMessage,
-          style: TextStyle(
-            fontSize: 14,
-            color: Colors.white.withValues(alpha: 0.85),
-            height: 1.4,
+          style: textTheme.bodyLarge?.copyWith(
+            color: scheme.onSurfaceVariant,
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: Text(
-              l10n.holidayDialogLaterBtn,
-              style: TextStyle(
-                fontFamily: 'BebasNeue',
-                fontSize: 15,
-                color: AppColors.subtext,
-                letterSpacing: 0.8,
-              ),
-            ),
+            child: Text(l10n.holidayDialogLaterBtn),
           ),
-          ElevatedButton.icon(
-            style: ElevatedButton.styleFrom(
+          FilledButton.icon(
+            style: FilledButton.styleFrom(
               backgroundColor: const Color(0xFFFFD166),
               foregroundColor: const Color(0xFF141418),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
             ),
             onPressed: () {
               Navigator.pop(dialogContext);
@@ -132,14 +133,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
               }
             },
             icon: const Icon(Icons.ac_unit_rounded, size: 18),
-            label: Text(
-              l10n.holidayDialogTryBtn,
-              style: const TextStyle(
-                fontFamily: 'BebasNeue',
-                fontSize: 15,
-                letterSpacing: 0.8,
-              ),
-            ),
+            label: Text(l10n.holidayDialogTryBtn),
           ),
         ],
       ),
@@ -159,7 +153,8 @@ class _HomeViewState extends ConsumerState<HomeView> {
     });
 
     final state = ref.watch(homeViewModelProvider);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final scheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
     final l10n = AppLocalizations.of(context)!;
     final bgPath = effectiveBackgroundPath(
       state.customBackgroundImagePath,
@@ -168,7 +163,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
     final bgImage = resolveBackgroundImage(bgPath);
 
     return Scaffold(
-      backgroundColor: isDark ? AppColors.darkBg : AppColors.lightBg,
+      backgroundColor: scheme.surface,
       body: Container(
         decoration: bgImage != null
             ? BoxDecoration(
@@ -188,8 +183,8 @@ class _HomeViewState extends ConsumerState<HomeView> {
             SafeArea(
               child: Padding(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 24,
-                  vertical: 20,
+                  horizontal: 20,
+                  vertical: 16,
                 ),
                 child: Column(
                   children: [
@@ -197,68 +192,82 @@ class _HomeViewState extends ConsumerState<HomeView> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         if (state.activeProfile != null)
-                          GestureDetector(
-                            onTap: () => _showProfileSwitcherDialog(context),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 14,
-                                vertical: 8,
-                              ),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFF1C1C22),
-                                borderRadius: BorderRadius.circular(20),
-                                border: Border.all(
-                                  color: AppColors.accent.withValues(alpha: 0.3),
-                                  width: 1.0,
+                          Flexible(
+                            child: Material(
+                              color: scheme.surfaceContainerHigh,
+                              borderRadius: BorderRadius.circular(999),
+                              child: InkWell(
+                                borderRadius: BorderRadius.circular(999),
+                                onTap: () =>
+                                    _showProfileSwitcherDialog(context),
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 14,
+                                    vertical: 8,
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(
+                                        state.activeProfile!.avatarEmoji,
+                                        style: const TextStyle(fontSize: 16),
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Flexible(
+                                        child: Text(
+                                          state.activeProfile!.name,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: textTheme.labelLarge?.copyWith(
+                                            color: scheme.onSurface,
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 4),
+                                      Icon(
+                                        Icons.keyboard_arrow_down_rounded,
+                                        size: 18,
+                                        color: scheme.onSurfaceVariant,
+                                      ),
+                                    ],
+                                  ),
                                 ),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: AppColors.accent.withValues(alpha: 0.1),
-                                    blurRadius: 8,
-                                  ),
-                                ],
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    state.activeProfile!.avatarEmoji,
-                                    style: const TextStyle(fontSize: 16),
-                                  ),
-                                  const SizedBox(width: 6),
-                                  Text(
-                                    state.activeProfile!.name,
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 13,
-                                    ),
-                                  ),
-                                ],
                               ),
                             ),
                           )
                         else
                           const SizedBox.shrink(),
-                        GestureDetector(
-                          behavior: HitTestBehavior.opaque,
-                          onTap: _launchKofi,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 8,
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            ExpressiveIconButton(
+                              icon: Icons.favorite_rounded,
+                              foregroundColor: Colors.redAccent,
+                              backgroundColor:
+                                  Colors.redAccent.withValues(alpha: 0.14),
+                              onTap: _launchKofi,
                             ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Icon(
-                                  Icons.favorite_rounded,
-                                  size: 32,
-                                  color: Colors.redAccent,
+                            ExpressiveIconButton(
+                              icon: Icons.help_outline_rounded,
+                              tooltip: l10n.howToPlay,
+                              onTap: () => Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => const HowToPlayView(),
                                 ),
-                              ],
+                              ),
                             ),
-                          ),
+                            ExpressiveIconButton(
+                              icon: Icons.settings_rounded,
+                              tooltip: l10n.settings,
+                              onTap: () => Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => const SettingsView(),
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),
@@ -266,19 +275,12 @@ class _HomeViewState extends ConsumerState<HomeView> {
                     if (state.isHolidayModeEnabled) ...[
                       Container(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 4,
+                          horizontal: 14,
+                          vertical: 6,
                         ),
                         decoration: BoxDecoration(
-                          color: const Color(
-                            0xFFFFD166,
-                          ).withValues(alpha: 0.16),
-                          borderRadius: BorderRadius.circular(20),
-                          border: Border.all(
-                            color: const Color(
-                              0xFFFFD166,
-                            ).withValues(alpha: 0.55),
-                          ),
+                          color: const Color(0xFFFFD166).withValues(alpha: 0.16),
+                          borderRadius: BorderRadius.circular(999),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
@@ -291,69 +293,48 @@ class _HomeViewState extends ConsumerState<HomeView> {
                             const SizedBox(width: 6),
                             Text(
                               l10n.holidayGreeting,
-                              style: const TextStyle(
-                                fontFamily: 'BebasNeue',
-                                fontSize: 13,
-                                color: Color(0xFFFFD166),
-                                letterSpacing: 1.2,
+                              style: textTheme.labelMedium?.copyWith(
+                                color: const Color(0xFFFFD166),
+                                fontWeight: FontWeight.w800,
                               ),
                             ),
                           ],
                         ),
                       ),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 10),
                     ],
                     Text(
-                      l10n.appTitle.toUpperCase(),
-                      style: TextStyle(
-                        fontFamily: 'BebasNeue',
-                        fontSize: 54,
+                      l10n.appTitle,
+                      textAlign: TextAlign.center,
+                      style: textTheme.displayLarge?.copyWith(
+                        color: scheme.onSurface,
                         fontWeight: FontWeight.w900,
-                        color: AppColors.headingWhite,
-                        letterSpacing: -1.0,
                       ),
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: 6),
                     Text(
                       l10n.homeSubtitle,
-                      style: TextStyle(
-                        fontFamily: 'BebasNeue',
-                        fontSize: 15,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.subtext,
-                        letterSpacing: 1.2,
+                      textAlign: TextAlign.center,
+                      style: textTheme.titleSmall?.copyWith(
+                        color: scheme.onSurfaceVariant,
                       ),
                     ),
                     const Spacer(flex: 2),
                     if (state.progress != null) ...[
                       Container(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 22,
+                          horizontal: 20,
                           vertical: 10,
                         ),
                         decoration: BoxDecoration(
-                          color: AppColors.accent.withValues(alpha: 0.06),
-                          borderRadius: BorderRadius.circular(30),
-                          border: Border.all(
-                            color: AppColors.accent.withValues(alpha: 0.4),
-                            width: 1.2,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: AppColors.accent.withValues(alpha: 0.05),
-                              blurRadius: 10,
-                              spreadRadius: 1,
-                            ),
-                          ],
+                          color: scheme.primaryContainer,
+                          borderRadius: BorderRadius.circular(999),
                         ),
                         child: Text(
                           l10n.homeLevelPill(state.progress!.currentLevel),
-                          style: TextStyle(
-                            fontFamily: 'BebasNeue',
-                            fontSize: 16,
-                            fontWeight: FontWeight.w900,
-                            color: AppColors.accent,
-                            letterSpacing: 0.8,
+                          style: textTheme.titleSmall?.copyWith(
+                            color: scheme.onPrimaryContainer,
+                            fontWeight: FontWeight.w800,
                           ),
                         ),
                       ),
@@ -367,6 +348,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
                               state.progress!.currentLevel <= 1
                           ? l10n.startGame
                           : l10n.continueGame,
+                      icon: Icons.play_arrow_rounded,
                       onPressed: state.isLoading
                           ? null
                           : () async {
@@ -384,42 +366,46 @@ class _HomeViewState extends ConsumerState<HomeView> {
                                   .loadProgress();
                             },
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 10),
                     TangibleButton(
-                      text: l10n.gameModes,
+                      text: l10n.selectLevel,
+                      icon: Icons.apps_rounded,
                       isSecondary: true,
-                      onPressed: () => _showGameModesSheet(context),
+                      onPressed: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const LevelSelectView(),
+                        ),
+                      ),
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 10),
+                    TangibleButton(
+                      text: l10n.randomPuzzle,
+                      icon: Icons.shuffle_rounded,
+                      isSecondary: true,
+                      onPressed: () => _showDifficultyDialog(context),
+                    ),
+                    const SizedBox(height: 10),
+                    TangibleButton(
+                      text: l10n.multiplayer,
+                      icon: Icons.group_rounded,
+                      isSecondary: true,
+                      onPressed: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const MultiplayerView(),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
                     TangibleButton(
                       text: l10n.customization,
+                      icon: Icons.palette_rounded,
                       isSecondary: true,
                       onPressed: () => Navigator.push(
                         context,
                         MaterialPageRoute(
                           builder: (context) => const CustomizationView(),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    TangibleButton(
-                      text: l10n.howToPlay,
-                      isSecondary: true,
-                      onPressed: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => const HowToPlayView(),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    TangibleButton(
-                      text: l10n.settings,
-                      isSecondary: true,
-                      onPressed: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => const SettingsView(),
                         ),
                       ),
                     ),
@@ -434,90 +420,10 @@ class _HomeViewState extends ConsumerState<HomeView> {
     );
   }
 
-  void _showGameModesSheet(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: const Color(0xFF141418),
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-        side: BorderSide(color: Color(0xFF242430), width: 1.0),
-      ),
-      builder: (sheetContext) {
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: 36,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF383844),
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-                const SizedBox(height: 18),
-                Text(
-                  l10n.gameModesTitle,
-                  style: TextStyle(
-                    fontFamily: 'BebasNeue',
-                    fontSize: 24,
-                    fontWeight: FontWeight.w900,
-                    color: AppColors.headingWhite,
-                    letterSpacing: 1.0,
-                  ),
-                ),
-                const SizedBox(height: 20),
-                TangibleButton(
-                  text: l10n.selectLevel,
-                  isSecondary: true,
-                  onPressed: () {
-                    Navigator.pop(sheetContext);
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => const LevelSelectView(),
-                      ),
-                    );
-                  },
-                ),
-                const SizedBox(height: 12),
-                TangibleButton(
-                  text: l10n.randomPuzzle,
-                  isSecondary: true,
-                  onPressed: () {
-                    Navigator.pop(sheetContext);
-                    _showDifficultyDialog(context);
-                  },
-                ),
-                const SizedBox(height: 12),
-                TangibleButton(
-                  text: l10n.multiplayer,
-                  isSecondary: true,
-                  onPressed: () {
-                    Navigator.pop(sheetContext);
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => const MultiplayerView(),
-                      ),
-                    );
-                  },
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-
   void _showDifficultyDialog(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final scheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
 
     showDialog(
       context: context,
@@ -528,19 +434,12 @@ class _HomeViewState extends ConsumerState<HomeView> {
         return StatefulBuilder(
           builder: (context, setState) {
             return Dialog(
-              backgroundColor: const Color(0xFF181818),
-              elevation: 0,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-                side: const BorderSide(color: Color(0xFF222222), width: 1.0),
-              ),
               child: SingleChildScrollView(
                 child: Padding(
                   padding: const EdgeInsets.all(24),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const SizedBox(height: 12),
                       ...[
                         {'value': 'Easy', 'defaultCap': 4},
                         {'value': 'Medium', 'defaultCap': 4},
@@ -551,7 +450,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
                         final diffValue = diff['value'] as String;
                         final isSelected = selectedDifficulty == diffValue;
                         return Padding(
-                          padding: const EdgeInsets.only(bottom: 12),
+                          padding: const EdgeInsets.only(bottom: 10),
                           child: TangibleButton(
                             text: _difficultyLabel(context, diffValue),
                             isSecondary: !isSelected,
@@ -564,26 +463,29 @@ class _HomeViewState extends ConsumerState<HomeView> {
                           ),
                         );
                       }),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 12),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(
                             l10n.tubeCapacity,
-                            style: TextStyle(
-                              fontFamily: 'BebasNeue',
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                              color: AppColors.headingWhite,
-                            ),
+                            style: textTheme.titleMedium,
                           ),
-                          Text(
-                            '$selectedCapacity',
-                            style: TextStyle(
-                              fontFamily: 'BebasNeue',
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                              color: AppColors.accent,
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: scheme.primaryContainer,
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                            child: Text(
+                              '$selectedCapacity',
+                              style: textTheme.titleSmall?.copyWith(
+                                color: scheme.onPrimaryContainer,
+                                fontWeight: FontWeight.w800,
+                              ),
                             ),
                           ),
                         ],
@@ -593,17 +495,16 @@ class _HomeViewState extends ConsumerState<HomeView> {
                         min: 4,
                         max: 6,
                         divisions: 2,
-                        activeColor: AppColors.accent,
-                        inactiveColor: const Color(0xFF222222),
                         onChanged: (val) {
                           setState(() {
                             selectedCapacity = val.round();
                           });
                         },
                       ),
-                      const SizedBox(height: 24),
+                      const SizedBox(height: 16),
                       TangibleButton(
                         text: l10n.playPuzzle,
+                        icon: Icons.play_arrow_rounded,
                         onPressed: () {
                           Navigator.pop(context);
                           Navigator.push(
@@ -619,18 +520,10 @@ class _HomeViewState extends ConsumerState<HomeView> {
                           );
                         },
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 8),
                       TextButton(
                         onPressed: () => Navigator.pop(context),
-                        child: Text(
-                          l10n.cancelUpper,
-                          style: TextStyle(
-                            fontFamily: 'BebasNeue',
-                            color: AppColors.subtext,
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 1.2,
-                          ),
-                        ),
+                        child: Text(l10n.cancelUpper),
                       ),
                     ],
                   ),
@@ -651,14 +544,10 @@ class _HomeViewState extends ConsumerState<HomeView> {
           builder: (context, ref, child) {
             final state = ref.watch(homeViewModelProvider);
             final l10n = AppLocalizations.of(context)!;
+            final scheme = Theme.of(context).colorScheme;
+            final textTheme = Theme.of(context).textTheme;
 
             return Dialog(
-              backgroundColor: const Color(0xFF181818),
-              elevation: 0,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-                side: const BorderSide(color: Color(0xFF222222), width: 1.0),
-              ),
               child: Padding(
                 padding: const EdgeInsets.all(24),
                 child: Column(
@@ -666,13 +555,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
                   children: [
                     Text(
                       l10n.selectProfileTitle,
-                      style: TextStyle(
-                        fontFamily: 'BebasNeue',
-                        fontSize: 26,
-                        fontWeight: FontWeight.w900,
-                        color: AppColors.headingWhite,
-                        letterSpacing: 1.0,
-                      ),
+                      style: textTheme.headlineSmall,
                     ),
                     const SizedBox(height: 16),
                     ConstrainedBox(
@@ -684,92 +567,85 @@ class _HomeViewState extends ConsumerState<HomeView> {
                                 state.activeProfile?.id == profile.id;
                             return Padding(
                               padding: const EdgeInsets.only(bottom: 8.0),
-                              child: InkWell(
-                                onTap: () {
-                                  ref
-                                      .read(homeViewModelProvider.notifier)
-                                      .switchProfile(profile.id);
-                                  Navigator.pop(context);
-                                },
-                                borderRadius: BorderRadius.circular(8),
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 12,
-                                    vertical: 10,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: isActive
-                                        ? AppColors.accent.withValues(alpha: 0.08)
-                                        : const Color(0xFF1E1E24),
-                                    borderRadius: BorderRadius.circular(8),
-                                    border: Border.all(
-                                      color: isActive
-                                          ? AppColors.accent.withValues(alpha: 0.5)
-                                          : const Color(0xFF2C2C35),
-                                      width: isActive ? 1.5 : 1.0,
+                              child: Material(
+                                color: isActive
+                                    ? scheme.primaryContainer
+                                        .withValues(alpha: 0.45)
+                                    : scheme.surfaceContainer,
+                                borderRadius: BorderRadius.circular(20),
+                                child: InkWell(
+                                  onTap: () {
+                                    ref
+                                        .read(homeViewModelProvider.notifier)
+                                        .switchProfile(profile.id);
+                                    Navigator.pop(context);
+                                  },
+                                  borderRadius: BorderRadius.circular(20),
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                      vertical: 10,
                                     ),
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      Container(
-                                        padding: const EdgeInsets.all(8),
-                                        decoration: const BoxDecoration(
-                                          color: Color(0xFF121216),
-                                          shape: BoxShape.circle,
-                                        ),
-                                        child: Text(
-                                          profile.avatarEmoji,
-                                          style: const TextStyle(fontSize: 18),
-                                        ),
-                                      ),
-                                      const SizedBox(width: 12),
-                                      Expanded(
-                                        child: Text(
-                                          profile.name,
-                                          style: const TextStyle(
-                                            color: Colors.white,
-                                            fontWeight: FontWeight.bold,
-                                            fontSize: 15,
+                                    child: Row(
+                                      children: [
+                                        Container(
+                                          padding: const EdgeInsets.all(8),
+                                          decoration: BoxDecoration(
+                                            color: scheme.surfaceContainerHigh,
+                                            shape: BoxShape.circle,
+                                          ),
+                                          child: Text(
+                                            profile.avatarEmoji,
+                                            style: const TextStyle(
+                                              fontSize: 18,
+                                            ),
                                           ),
                                         ),
-                                      ),
-                                      IconButton(
-                                        icon: const Icon(
-                                          Icons.edit_rounded,
-                                          color: Colors.white54,
-                                          size: 18,
+                                        const SizedBox(width: 12),
+                                        Expanded(
+                                          child: Text(
+                                            profile.name,
+                                            style: textTheme.titleMedium,
+                                          ),
                                         ),
-                                        onPressed: () {
-                                          Navigator.pop(context);
-                                          _showEditProfileDialog(
-                                            context,
-                                            profile,
-                                          );
-                                        },
-                                      ),
-                                      if (isActive)
-                                        Icon(
-                                          Icons.check_circle_rounded,
-                                          color: AppColors.accent,
-                                          size: 20,
-                                        )
-                                      else if (state.profiles.length > 1)
                                         IconButton(
-                                          icon: const Icon(
-                                            Icons.delete_outline_rounded,
-                                            color: Colors.redAccent,
-                                            size: 20,
+                                          icon: Icon(
+                                            Icons.edit_rounded,
+                                            color: scheme.onSurfaceVariant,
+                                            size: 18,
                                           ),
                                           onPressed: () {
-                                            ref
-                                                .read(
-                                                  homeViewModelProvider
-                                                      .notifier,
-                                                )
-                                                .deleteProfile(profile.id);
+                                            Navigator.pop(context);
+                                            _showProfileFormDialog(
+                                              context,
+                                              existing: profile,
+                                            );
                                           },
                                         ),
-                                    ],
+                                        if (isActive)
+                                          Icon(
+                                            Icons.check_circle_rounded,
+                                            color: scheme.primary,
+                                            size: 20,
+                                          )
+                                        else if (state.profiles.length > 1)
+                                          IconButton(
+                                            icon: Icon(
+                                              Icons.delete_outline_rounded,
+                                              color: scheme.error,
+                                              size: 20,
+                                            ),
+                                            onPressed: () {
+                                              ref
+                                                  .read(
+                                                    homeViewModelProvider
+                                                        .notifier,
+                                                  )
+                                                  .deleteProfile(profile.id);
+                                            },
+                                          ),
+                                      ],
+                                    ),
                                   ),
                                 ),
                               ),
@@ -781,23 +657,16 @@ class _HomeViewState extends ConsumerState<HomeView> {
                     const SizedBox(height: 16),
                     TangibleButton(
                       text: l10n.createNewProfile,
+                      icon: Icons.person_add_rounded,
                       onPressed: () {
                         Navigator.pop(context);
-                        _showCreateProfileDialog(context);
+                        _showProfileFormDialog(context);
                       },
                     ),
                     const SizedBox(height: 8),
                     TextButton(
                       onPressed: () => Navigator.pop(context),
-                      child: Text(
-                        l10n.cancelUpper,
-                        style: TextStyle(
-                          fontFamily: 'BebasNeue',
-                          color: AppColors.subtext,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 1.2,
-                        ),
-                      ),
+                      child: Text(l10n.cancelUpper),
                     ),
                   ],
                 ),
@@ -809,11 +678,13 @@ class _HomeViewState extends ConsumerState<HomeView> {
     );
   }
 
-  void _showCreateProfileDialog(BuildContext context) {
+  void _showProfileFormDialog(BuildContext context, {UserProfile? existing}) {
     final l10n = AppLocalizations.of(context)!;
-    final nameController = TextEditingController();
-    String selectedEmoji = '🧪';
-    final emojis = ['🧪', '🧬', '💧', '🎨', '🔮', '🌟', '🔥', '🏆', '👾', '🚀'];
+    final scheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    final isEdit = existing != null;
+    final nameController = TextEditingController(text: existing?.name ?? '');
+    String selectedEmoji = existing?.avatarEmoji ?? '🧪';
 
     showDialog(
       context: context,
@@ -821,46 +692,21 @@ class _HomeViewState extends ConsumerState<HomeView> {
         return StatefulBuilder(
           builder: (context, setState) {
             return Dialog(
-              backgroundColor: const Color(0xFF181818),
-              elevation: 0,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-                side: const BorderSide(color: Color(0xFF222222), width: 1.0),
-              ),
               child: Padding(
                 padding: const EdgeInsets.all(24),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      l10n.createProfileTitle,
-                      style: TextStyle(
-                        fontFamily: 'BebasNeue',
-                        fontSize: 26,
-                        fontWeight: FontWeight.w900,
-                        color: AppColors.headingWhite,
-                        letterSpacing: 1.0,
-                      ),
+                      isEdit ? l10n.editProfileTitle : l10n.createProfileTitle,
+                      style: textTheme.headlineSmall,
                     ),
                     const SizedBox(height: 16),
                     TextField(
                       controller: nameController,
-                      style: const TextStyle(color: Colors.white),
+                      style: textTheme.bodyLarge,
                       decoration: InputDecoration(
                         hintText: l10n.enterProfileName,
-                        hintStyle: const TextStyle(color: Color(0xFF666666)),
-                        filled: true,
-                        fillColor: const Color(0xFF1C1C22),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
-                          borderSide: const BorderSide(
-                            color: Color(0xFF2C2C35),
-                          ),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
-                          borderSide: BorderSide(color: AppColors.accent),
-                        ),
                       ),
                       onChanged: (_) => setState(() {}),
                     ),
@@ -869,34 +715,31 @@ class _HomeViewState extends ConsumerState<HomeView> {
                       alignment: Alignment.centerLeft,
                       child: Text(
                         l10n.selectAvatarEmoji,
-                        style: TextStyle(
-                          color: AppColors.subtext,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 12,
-                        ),
+                        style: textTheme.labelMedium,
                       ),
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 10),
                     Wrap(
                       spacing: 8,
                       runSpacing: 8,
-                      children: emojis.map((emoji) {
+                      children: _avatarEmojis.map((emoji) {
                         final isSelected = selectedEmoji == emoji;
                         return GestureDetector(
                           onTap: () => setState(() => selectedEmoji = emoji),
-                          child: Container(
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 200),
+                            curve: Curves.easeOutCubic,
                             padding: const EdgeInsets.all(10),
                             decoration: BoxDecoration(
                               color: isSelected
-                                  ? AppColors.accent.withValues(alpha: 0.12)
-                                  : const Color(0xFF1C1C22),
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: isSelected
-                                    ? AppColors.accent
-                                    : const Color(0xFF2C2C35),
-                                width: 1.5,
+                                  ? scheme.primaryContainer
+                                  : scheme.surfaceContainer,
+                              borderRadius: BorderRadius.circular(
+                                isSelected ? 14 : 999,
                               ),
+                              border: isSelected
+                                  ? Border.all(color: scheme.primary, width: 2)
+                                  : null,
                             ),
                             child: Text(
                               emoji,
@@ -908,152 +751,25 @@ class _HomeViewState extends ConsumerState<HomeView> {
                     ),
                     const SizedBox(height: 24),
                     TangibleButton(
-                      text: l10n.createUpper,
+                      text: isEdit ? l10n.saveChanges : l10n.createUpper,
                       onPressed: nameController.text.trim().isEmpty
                           ? null
                           : () {
-                              ref
-                                  .read(homeViewModelProvider.notifier)
-                                  .createProfile(
-                                    nameController.text.trim(),
-                                    selectedEmoji,
-                                  );
-                              Navigator.pop(context);
-                            },
-                    ),
-                    const SizedBox(height: 8),
-                    TextButton(
-                      onPressed: () => Navigator.pop(context),
-                      child: Text(
-                        l10n.cancelUpper,
-                        style: TextStyle(
-                          fontFamily: 'BebasNeue',
-                          color: AppColors.subtext,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 1.2,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          },
-        );
-      },
-    );
-  }
-
-  void _showEditProfileDialog(BuildContext context, UserProfile profile) {
-    final l10n = AppLocalizations.of(context)!;
-    final nameController = TextEditingController(text: profile.name);
-    String selectedEmoji = profile.avatarEmoji;
-    final emojis = ['🧪', '🧬', '💧', '🎨', '🔮', '🌟', '🔥', '🏆', '👾', '🚀'];
-
-    showDialog(
-      context: context,
-      builder: (context) {
-        return StatefulBuilder(
-          builder: (context, setState) {
-            return Dialog(
-              backgroundColor: const Color(0xFF181818),
-              elevation: 0,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-                side: const BorderSide(color: Color(0xFF222222), width: 1.0),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      l10n.editProfileTitle,
-                      style: TextStyle(
-                        fontFamily: 'BebasNeue',
-                        fontSize: 26,
-                        fontWeight: FontWeight.w900,
-                        color: AppColors.headingWhite,
-                        letterSpacing: 1.0,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    TextField(
-                      controller: nameController,
-                      style: const TextStyle(color: Colors.white),
-                      decoration: InputDecoration(
-                        hintText: l10n.enterProfileName,
-                        hintStyle: const TextStyle(color: Color(0xFF666666)),
-                        filled: true,
-                        fillColor: const Color(0xFF1C1C22),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
-                          borderSide: const BorderSide(
-                            color: Color(0xFF2C2C35),
-                          ),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
-                          borderSide: BorderSide(color: AppColors.accent),
-                        ),
-                      ),
-                      onChanged: (_) => setState(() {}),
-                    ),
-                    const SizedBox(height: 16),
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        l10n.selectAvatarEmoji,
-                        style: TextStyle(
-                          color: AppColors.subtext,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 12,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: emojis.map((emoji) {
-                        final isSelected = selectedEmoji == emoji;
-                        return GestureDetector(
-                          onTap: () => setState(() => selectedEmoji = emoji),
-                          child: Container(
-                            padding: const EdgeInsets.all(10),
-                            decoration: BoxDecoration(
-                              color: isSelected
-                                  ? AppColors.accent.withValues(alpha: 0.12)
-                                  : const Color(0xFF1C1C22),
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: isSelected
-                                    ? AppColors.accent
-                                    : const Color(0xFF2C2C35),
-                                width: 1.5,
-                              ),
-                            ),
-                            child: Text(
-                              emoji,
-                              style: const TextStyle(fontSize: 20),
-                            ),
-                          ),
-                        );
-                      }).toList(),
-                    ),
-                    const SizedBox(height: 24),
-                    TangibleButton(
-                      text: l10n.saveChanges,
-                      onPressed: nameController.text.trim().isEmpty
-                          ? null
-                          : () {
-                              final updated = profile.copyWith(
-                                name: nameController.text.trim(),
-                                avatarEmoji: selectedEmoji,
-                              );
-                              ref
-                                  .read(homeViewModelProvider.notifier)
-                                  .updateProfile(updated);
+                              final trimmed = nameController.text.trim();
+                              if (isEdit) {
+                                ref
+                                    .read(homeViewModelProvider.notifier)
+                                    .updateProfile(
+                                      existing.copyWith(
+                                        name: trimmed,
+                                        avatarEmoji: selectedEmoji,
+                                      ),
+                                    );
+                              } else {
+                                ref
+                                    .read(homeViewModelProvider.notifier)
+                                    .createProfile(trimmed, selectedEmoji);
+                              }
                               Navigator.pop(context);
                             },
                     ),
@@ -1061,17 +777,9 @@ class _HomeViewState extends ConsumerState<HomeView> {
                     TextButton(
                       onPressed: () {
                         Navigator.pop(context);
-                        _showProfileSwitcherDialog(context);
+                        if (isEdit) _showProfileSwitcherDialog(context);
                       },
-                      child: Text(
-                        l10n.cancelUpper,
-                        style: TextStyle(
-                          fontFamily: 'BebasNeue',
-                          color: AppColors.subtext,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 1.2,
-                        ),
-                      ),
+                      child: Text(l10n.cancelUpper),
                     ),
                   ],
                 ),
