@@ -716,6 +716,9 @@ class TubeComponent extends PositionComponent {
       topLeft: const Radius.circular(topRadius),
       topRight: const Radius.circular(topRadius),
     );
+    _tubeBgPaint.color = AppColors.isLight
+        ? Colors.white.withValues(alpha: 0.65)
+        : const Color(0xFF16161C).withValues(alpha: 0.85);
     canvas.drawRRect(outerRRect, _tubeBgPaint);
 
     canvas.save();
@@ -760,7 +763,9 @@ class TubeComponent extends PositionComponent {
         ..strokeWidth = glowBorderWidth;
     } else {
       _borderPaint
-        ..color = const Color(0xFF2E2E38)
+        ..color = AppColors.isLight
+            ? const Color(0xFFB8C4D4)
+            : const Color(0xFF2E2E38)
         ..strokeWidth = glowBorderWidth;
     }
 
@@ -783,6 +788,9 @@ class TubeComponent extends PositionComponent {
 
     canvas.drawRRect(outerRRect, _borderPaint);
 
+    _rimPaint.color = AppColors.isLight
+        ? const Color(0xFFDCE5F2)
+        : const Color(0xFF1F1F28);
     canvas.drawRRect(
       RRect.fromRectAndRadius(
         Rect.fromLTRB(-2, -2.5, size.x + 2, 2.5),
@@ -798,7 +806,9 @@ class TubeComponent extends PositionComponent {
               ? const Color(0xFFFFB300)
               : isHintTarget
                   ? const Color(0xFF4CAF50)
-                  : const Color(0xFF383845)
+                  : AppColors.isLight
+                      ? const Color(0xFFB0BDD0)
+                      : const Color(0xFF383845)
       ..strokeWidth = isSelected || isHintSource || isHintTarget ? 1.5 : 1.0;
     canvas.drawRRect(
       RRect.fromRectAndRadius(

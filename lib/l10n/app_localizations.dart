@@ -869,6 +869,18 @@ abstract class AppLocalizations {
   /// **'MONOCHROME'**
   String get themeMonochrome;
 
+  /// No description provided for @themeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'LIGHT'**
+  String get themeLight;
+
+  /// No description provided for @themePastelBlue.
+  ///
+  /// In en, this message translates to:
+  /// **'PASTEL BLUE'**
+  String get themePastelBlue;
+
   /// No description provided for @themeAquamarine.
   ///
   /// In en, this message translates to:

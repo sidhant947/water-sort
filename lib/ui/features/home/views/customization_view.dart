@@ -30,6 +30,10 @@ class CustomizationView extends ConsumerWidget {
         return l10n.themeLavender;
       case ThemePack.forest:
         return l10n.themeForest;
+      case ThemePack.light:
+        return l10n.themeLight;
+      case ThemePack.pastelBlue:
+        return l10n.themePastelBlue;
     }
   }
 
@@ -68,6 +72,16 @@ class CustomizationView extends ConsumerWidget {
       name: 'FOREST',
       bg: Color(0xFF0D140F),
       accent: Color(0xFF50C878),
+    ),
+    ThemePack.light: _ThemeSpec(
+      name: 'LIGHT',
+      bg: Color(0xFFF6F7FB),
+      accent: Color(0xFF1A73E8),
+    ),
+    ThemePack.pastelBlue: _ThemeSpec(
+      name: 'PASTEL BLUE',
+      bg: Color(0xFFEAF4FF),
+      accent: Color(0xFF4A90D9),
     ),
   };
 
@@ -203,9 +217,7 @@ class CustomizationView extends ConsumerWidget {
                                       border: Border.all(
                                         color: isSelected
                                             ? spec.accent
-                                            : Colors.white.withValues(
-                                                alpha: 0.12,
-                                              ),
+                                            : scheme.outlineVariant,
                                         width: isSelected ? 2.5 : 1.0,
                                       ),
                                     ),

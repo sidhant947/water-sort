@@ -11,6 +11,8 @@ enum ThemePack {
   sunset,
   lavender,
   forest,
+  light,
+  pastelBlue,
 }
 
 class AppColors {
@@ -24,6 +26,11 @@ class AppColors {
     _activeTheme = theme;
   }
 
+  static bool get isLight => isLightTheme(_activeTheme);
+
+  static bool isLightTheme(ThemePack theme) =>
+      theme == ThemePack.light || theme == ThemePack.pastelBlue;
+
   static Color get primary => accent;
   static Color get accent {
     switch (_activeTheme) {
@@ -34,11 +41,15 @@ class AppColors {
       case ThemePack.sunset: return const Color(0xFFF9844A);
       case ThemePack.lavender: return const Color(0xFFE0B0FF);
       case ThemePack.forest: return const Color(0xFF50C878);
+      case ThemePack.light: return const Color(0xFF1A73E8);
+      case ThemePack.pastelBlue: return const Color(0xFF4A90D9);
     }
   }
 
-  static Color get headingWhite => const Color(0xFFFFFFFF);
-  static Color get subtext => const Color(0xFF808080);
+  static Color get headingWhite =>
+      isLight ? const Color(0xFF14171F) : const Color(0xFFFFFFFF);
+  static Color get subtext =>
+      isLight ? const Color(0xFF5E6675) : const Color(0xFF808080);
 
   static Color get bg {
     switch (_activeTheme) {
@@ -49,19 +60,24 @@ class AppColors {
       case ThemePack.sunset: return const Color(0xFF1E0E25);
       case ThemePack.lavender: return const Color(0xFF15101F);
       case ThemePack.forest: return const Color(0xFF0D140F);
+      case ThemePack.light: return const Color(0xFFF6F7FB);
+      case ThemePack.pastelBlue: return const Color(0xFFEAF4FF);
     }
   }
 
-  static Color get gridLines => const Color(0xFF222222);
+  static Color get gridLines =>
+      isLight ? const Color(0xFFDCE2EC) : const Color(0xFF222222);
 
   static Color get darkBg => bg;
-  static Color get darkSurface => const Color(0xFF16161C);
-  static Color get darkCard => const Color(0xFF1C1C22);
+  static Color get darkSurface =>
+      isLight ? const Color(0xFFFFFFFF) : const Color(0xFF16161C);
+  static Color get darkCard =>
+      isLight ? const Color(0xFFFFFFFF) : const Color(0xFF1C1C22);
   static Color get darkBorder => accent;
 
   static Color get lightBg => bg;
-  static Color get lightSurface => const Color(0xFF16161C);
-  static Color get lightCard => const Color(0xFF1C1C22);
+  static Color get lightSurface => darkSurface;
+  static Color get lightCard => darkCard;
   static Color get lightBorder => accent;
 
   static const List<Color> defaultWaterColors = [

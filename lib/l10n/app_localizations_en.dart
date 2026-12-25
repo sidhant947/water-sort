@@ -427,6 +427,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get themeMonochrome => 'MONOCHROME';
 
   @override
+  String get themeLight => 'LIGHT';
+
+  @override
+  String get themePastelBlue => 'PASTEL BLUE';
+
+  @override
   String get themeAquamarine => 'AQUAMARINE';
 
   @override

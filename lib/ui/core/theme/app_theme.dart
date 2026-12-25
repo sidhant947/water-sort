@@ -11,24 +11,38 @@ class AppTheme {
   static ThemeData forTheme(ThemePack theme) {
     final seed = AppColors.accent;
     final bg = AppColors.bg;
+    final isLight = AppColors.isLightTheme(theme);
+    final brightness = isLight ? Brightness.light : Brightness.dark;
     final baseScheme = ColorScheme.fromSeed(
       seedColor: seed,
-      brightness: Brightness.dark,
+      brightness: brightness,
     );
 
     final colorScheme = baseScheme.copyWith(
       primary: seed,
       onPrimary: seed.computeLuminance() > 0.45 ? Colors.black : Colors.white,
       surface: bg,
-      surfaceContainerLowest: Color.lerp(bg, Colors.black, 0.25)!,
-      surfaceContainerLow: Color.lerp(bg, Colors.white, 0.04)!,
-      surfaceContainer: Color.lerp(bg, Colors.white, 0.07)!,
-      surfaceContainerHigh: Color.lerp(bg, Colors.white, 0.11)!,
-      surfaceContainerHighest: Color.lerp(bg, Colors.white, 0.16)!,
-      onSurface: const Color(0xFFF3F3F7),
-      onSurfaceVariant: const Color(0xFFAAAAB8),
-      outline: Colors.white.withValues(alpha: 0.16),
-      outlineVariant: Colors.white.withValues(alpha: 0.08),
+      surfaceContainerLowest: isLight
+          ? Colors.white
+          : Color.lerp(bg, Colors.black, 0.25)!,
+      surfaceContainerLow: isLight
+          ? Color.lerp(bg, Colors.white, 0.6)!
+          : Color.lerp(bg, Colors.white, 0.04)!,
+      surfaceContainer: isLight
+          ? Color.lerp(bg, Colors.black, 0.035)!
+          : Color.lerp(bg, Colors.white, 0.07)!,
+      surfaceContainerHigh: isLight
+          ? Color.lerp(bg, Colors.black, 0.065)!
+          : Color.lerp(bg, Colors.white, 0.11)!,
+      surfaceContainerHighest: isLight
+          ? Color.lerp(bg, Colors.black, 0.10)!
+          : Color.lerp(bg, Colors.white, 0.16)!,
+      onSurface: isLight ? const Color(0xFF14171F) : const Color(0xFFF3F3F7),
+      onSurfaceVariant:
+          isLight ? const Color(0xFF5A6272) : const Color(0xFFAAAAB8),
+      outline: (isLight ? Colors.black : Colors.white).withValues(alpha: 0.16),
+      outlineVariant:
+          (isLight ? Colors.black : Colors.white).withValues(alpha: 0.08),
     );
 
     final textTheme = TextTheme(
@@ -126,7 +140,7 @@ class AppTheme {
 
     return ThemeData(
       useMaterial3: true,
-      brightness: Brightness.dark,
+      brightness: brightness,
       colorScheme: colorScheme,
       scaffoldBackgroundColor: colorScheme.surface,
       textTheme: textTheme,
